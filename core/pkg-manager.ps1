@@ -1,4 +1,4 @@
-﻿function Update-M1K3SessionPath {
+function Update-M1K3SessionPath {
     $machinePath = [System.Environment]::GetEnvironmentVariable("Path", "Machine")
     $userPath    = [System.Environment]::GetEnvironmentVariable("Path", "User")
     $env:PATH    = "$userPath;$machinePath"
@@ -28,8 +28,8 @@ function Install-M1K3Package {
         -RollbackCmd "winget uninstall --id $WingetId --silent" `
         -Command {
             winget install --id $WingetId --exact --silent --accept-package-agreements --accept-source-agreements
-            if ($LASTEXITCODE -ne 0) {
-                winget install --id $WingetId --exact --silent --scope user --accept-package-agreements --accept-source-agreements
+            if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne -1978335189) {
+                winget install --id $WingetId --exact --silent --scope user --accept-package-agreements --accept-source-agreements; if ($LASTEXITCODE -eq -1978335189) { $global:LASTEXITCODE = 0 }
             }
             Update-M1K3SessionPath
         } `
@@ -38,3 +38,4 @@ function Install-M1K3Package {
             return @{ installed = $true; version = "latest"; config_path = if ($after) { $after.Source } else { $WingetId } }
         } | Out-Null
 }
+
