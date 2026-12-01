@@ -4,13 +4,13 @@ if [[ -z "${M1K3_MS_ROOT:-}" ]]; then
     export M1K3_MS_ROOT
 fi
 
-M1K3_MS_RUN_ID="$(date +"%Y%m%d-%H%M%S")"
+export M1K3_MS_RUN_ID="${M1K3_MS_RUN_ID:-$(date +"%Y%m%d-%H%M%S")}"
 M1K3_MS_LOG_DIR="${M1K3_MS_ROOT}/logs"
 M1K3_MS_BACKUP_DIR="${M1K3_MS_LOG_DIR}/backups/${M1K3_MS_RUN_ID}"
 M1K3_MS_HOST="$(hostname -s 2>/dev/null || hostname)"
 M1K3_MS_MODE="${M1K3_MS_MODE:-rollout}"
-M1K3_MS_TEXT_LOG="${M1K3_MS_LOG_DIR}/${M1K3_MS_HOST}_M1K3-MultiSuite_${M1K3_MS_RUN_ID}_${M1K3_MS_MODE}.log"
-M1K3_MS_JSON_LOG="${M1K3_MS_LOG_DIR}/${M1K3_MS_HOST}_M1K3-MultiSuite_${M1K3_MS_RUN_ID}_${M1K3_MS_MODE}.jsonl"
+export M1K3_MS_TEXT_LOG="${M1K3_MS_TEXT_LOG:-${M1K3_MS_LOG_DIR}/${M1K3_MS_HOST}_M1K3-MultiSuite_${M1K3_MS_RUN_ID}_${M1K3_MS_MODE}.log}"
+export M1K3_MS_JSON_LOG="${M1K3_MS_JSON_LOG:-${M1K3_MS_LOG_DIR}/${M1K3_MS_HOST}_M1K3-MultiSuite_${M1K3_MS_RUN_ID}_${M1K3_MS_MODE}.jsonl}"
 
 mkdir -p "${M1K3_MS_LOG_DIR}" "${M1K3_MS_BACKUP_DIR}"
 
