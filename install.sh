@@ -139,6 +139,21 @@ if test "$(uname -s)" = "Linux"; then
         rm -f "$tmp_chrome"
     fi
 
+    if ! fc-list 2>/dev/null | grep -qi "CaskaydiaCove"; then
+        start_ms="$(m1k3_now_ms)"
+        font_dir="$HOME/.local/share/fonts/CaskaydiaCove"
+        mkdir -p "$font_dir"
+        tmp_zip="/tmp/CascadiaCode.zip"
+        if m1k3_download "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/CascadiaCode.zip" "$tmp_zip" && unzip -oq "$tmp_zip" "*.ttf" -d "$font_dir"; then
+            fc-cache -f "$font_dir" >/dev/null 2>&1 || true
+            end_ms="$(m1k3_now_ms)"
+            m1k3_log "SUCCESS" "Must2Have" "fonts" "INSTALL" "CaskaydiaCove Nerd Font Mono" "nerd-fonts" "Installiert nach ~/.local/share/fonts" "false" "null" "" "true" "latest" "$font_dir" "$((end_ms - start_ms))" 0 "rm -rf $font_dir && fc-cache -f"
+        else
+            m1k3_log "ERROR" "Must2Have" "fonts" "INSTALL" "CaskaydiaCove Nerd Font Mono" "nerd-fonts" "Font-Download fehlgeschlagen: $M1K3_LAST_DL_ERR" "false" "null" "" "false" "null" "" 0 1 ""
+        fi
+        rm -f "$tmp_zip"
+    fi
+
     command -v fdfind >/dev/null 2>&1 && ! command -v fd >/dev/null 2>&1 && ln -sf "$(command -v fdfind)" "$HOME/.local/bin/fd"
     command -v batcat >/dev/null 2>&1 && ! command -v bat >/dev/null 2>&1 && ln -sf "$(command -v batcat)" "$HOME/.local/bin/bat"
 fi
