@@ -18,6 +18,10 @@ m1k3_install_pkg() {
         m1k3_log "INFO" "$stage" "pkg-manager" "SKIP" "$name" "$pm" "Kein Paket-Mapping fuer $pm"
         return 0
     fi
+    if [[ "$pm" == "port" ]] && port -q installed "$pkg_id" 2>/dev/null | grep -q "$pkg_id"; then
+        m1k3_log "INFO" "$stage" "pkg-manager" "CHECK" "$name" "$pm" "Bereits installiert (MacPorts)" "true" "port" "" "true" "port" "$pkg_id" 0 0 ""
+        return 0
+    fi
     if [[ -n "$cmd" && "$cmd" != "null" ]] && command -v "$cmd" >/dev/null 2>&1; then
         local ver="$("$cmd" --version 2>/dev/null | head -n1 || echo "installed")"
         m1k3_log "INFO" "$stage" "pkg-manager" "CHECK" "$name" "$pm" "Bereits installiert" "true" "$ver" "" "true" "$ver" "$(command -v "$cmd")" 0 0 ""
