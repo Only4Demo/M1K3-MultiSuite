@@ -162,19 +162,25 @@ if test "$(uname -s)" = "Linux"; then
                 continue
             fi
             start_ms="$(m1k3_now_ms)"
-            dl_url="$(python3 - "$fb_repo" "$fb_pattern" << 'PY'
-import json, sys, urllib.request
-_, repo, pat = sys.argv
-api = "https://" + "://github.com" + repo + "/releases/latest"
-req = urllib.request.Request(api, headers={"User-Agent": "M1K3-MultiSuite"})
+            api_url="https://://github.com${fb_repo}/releases/latest"
+            dl_url="$(curl -fsSL -H "User-Agent: M1K3-MultiSuite" "$api_url" 2>/dev/null | python3 - "$fb_pattern" << 'PY'
+import json, sys
+_, pat = sys.argv
+pat_l = pat.lower()
 try:
-    with urllib.request.urlopen(req, timeout=15) as r:
-        data = json.load(r)
-    for a in data.get("assets", []):
-        u = a.get("browser_download_url", "")
-        if u.endswith(pat):
+    data = json.load(sys.stdin)
+    assets = [a.get("browser_download_url", "") for a in data.get("assets", [])]
+    for u in assets:
+        if u.lower().endswith(pat_l):
             print(u)
             break
+    else:
+        arch = "aarch64" if ("aarch64" in pat_l or "arm64" in pat_l) else "x86_64"
+        for u in assets:
+            ul = u.lower()
+            if "linux" in ul and (arch in ul or ("amd64" in ul and arch == "x86_64")) and (ul.endswith(".tar.gz") or ul.endswith(".zip")):
+                print(u)
+                break
 except Exception:
     pass
 PY
