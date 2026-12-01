@@ -14,7 +14,7 @@ if ($env:M1K3_MS_ROOT) {
     if (Test-Path -LiteralPath $localEnv) {
         Get-Content -LiteralPath $localEnv | ForEach-Object {
             if ($_ -match '^\s*export\s+([A-Za-z_][A-Za-z0-9_]*)="(.*)"\s*$') {
-                [System.Environment]::SetEnvironmentVariable($Matches, $Matches, "Process")
+                [System.Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], "Process")
             }
         }
     }

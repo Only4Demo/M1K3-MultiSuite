@@ -23,7 +23,7 @@ if [[ -n "$ROLLBACK_FILE" ]]; then
     m1k3_log "ACTION" "Rollback" "installer" "START" "$ROLLBACK_FILE" "none" "Starte Rollback"
     python3 -c '
 import json, subprocess, sys
-with open(sys.argv, encoding="utf-8") as f:
+with open(sys.argv[1], encoding="utf-8") as f:
     lines = [json.loads(line) for line in f if line.strip()]
 for entry in reversed(lines):
     cmd = entry.get("rollback_cmd")
@@ -39,16 +39,16 @@ PM="$(m1k3_detect_pkg_mgr)"
 m1k3_log "INFO" "$STAGE" "installer" "START" "M1K3-MultiSuite" "$PM" "Starte Deployment auf $M1K3_MS_OS_DISTRO ($M1K3_MS_OS_BUILD)"
 
 STAGES_TO_RUN=("Must2Have")
-[[ "${STAGE,,}" == "nice4have" ]] && STAGES_TO_RUN+=("Nice4Have")
+[[ "$(echo "$STAGE" | tr '[:upper:]' '[:lower:]')" == "nice4have" ]] && STAGES_TO_RUN+=("Nice4Have")
 
 for st in "${STAGES_TO_RUN[@]}"; do
     while IFS=$'\t' read -r name cmd pkg_id; do
         m1k3_install_pkg "$st" "$name" "$cmd" "$pkg_id" "$PM"
     done < <(python3 -c '
 import json, sys
-data = json.load(open(sys.argv, encoding="utf-8"))
-for item in data.get(sys.argv, []):
-    print(f"{item[\"name\"]}\t{item.get(\"cmd\") or \"null\"}\t{item.get(sys.argv) or \"null\"}")
+data = json.load(open(sys.argv[1], encoding="utf-8"))
+for item in data.get(sys.argv[1], []):
+    print(f"{item[\"name\"]}\t{item.get(\"cmd\") or \"null\"}\t{item.get(sys.argv[3]) or \"null\"}")
 ' "${M1K3_MS_ROOT}/config/manifest.json" "$st" "$PM")
 done
 
