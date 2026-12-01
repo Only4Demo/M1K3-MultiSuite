@@ -15,7 +15,10 @@
           "trailing_diamond": "\ue0b0",
           "foreground": "#ffffff",
           "background": "#2e3440",
-          "template": " {{ .Icon }} "
+          "template": "{{ if .Root }} \uf071 {{ .Icon }} {{ else }} {{ .Icon }} {{ end }}",
+          "background_templates": [
+            "{{ if .Root }}#b71c1c{{ end }}"
+          ]
         },
         {
           "type": "session",
@@ -23,7 +26,13 @@
           "powerline_symbol": "\ue0b0",
           "foreground": "#eceff4",
           "background": "#3b4252",
-          "template": " {{ .UserName }}@{{ .HostName }} "
+          "template": "{{ if .Root }} <b>\uf0e7 {{ .UserName }}@{{ .HostName }}</b> {{ else }} {{ .UserName }}@{{ .HostName }} {{ end }}",
+          "background_templates": [
+            "{{ if .Root }}#ff1744{{ end }}"
+          ],
+          "foreground_templates": [
+            "{{ if .Root }}#ffffff{{ end }}"
+          ]
         },
         {
           "type": "path",
@@ -31,7 +40,10 @@
           "powerline_symbol": "\ue0b0",
           "foreground": "#2e3440",
           "background": "#88c0d0",
-          "properties": { "style": "folder", "max_depth": 3 },
+          "properties": {
+            "style": "folder",
+            "max_depth": 3
+          },
           "template": " \uf07c {{ .Path }} "
         },
         {
@@ -44,7 +56,10 @@
             "{{ if or (.Working.Changed) (.Staging.Changed) }}#ebcb8b{{ end }}",
             "{{ if gt .Ahead 0 }}#b48ead{{ end }}"
           ],
-          "properties": { "fetch_status": true, "branch_icon": "\ue725 " },
+          "properties": {
+            "fetch_status": true,
+            "branch_icon": "\ue725 "
+          },
           "template": " {{ .HEAD }}{{ if .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} \uf044 {{ .Working.String }}{{ end }} "
         }
       ]
@@ -57,14 +72,19 @@
           "type": "executiontime",
           "style": "plain",
           "foreground": "#ebcb8b",
-          "properties": { "threshold": 500, "style": "roundrock" },
+          "properties": {
+            "threshold": 500,
+            "style": "roundrock"
+          },
           "template": " \uf252 {{ .FormattedMs }} "
         },
         {
           "type": "status",
           "style": "plain",
           "foreground": "#a3be8c",
-          "foreground_templates": [ "{{ if gt .Code 0 }}#bf616a{{ end }}" ],
+          "foreground_templates": [
+            "{{ if gt .Code 0 }}#bf616a{{ end }}"
+          ],
           "template": " {{ if gt .Code 0 }}\uf00d {{ .Code }}{{ else }}\uf00c{{ end }} "
         }
       ]
@@ -74,7 +94,15 @@
       "alignment": "left",
       "newline": true,
       "segments": [
-        { "type": "text", "style": "plain", "foreground": "#88c0d0", "template": "\u276f" }
+        {
+          "type": "text",
+          "style": "plain",
+          "foreground": "#88c0d0",
+          "template": "\u276f",
+          "foreground_templates": [
+            "{{ if .Root }}#ff1744{{ end }}"
+          ]
+        }
       ]
     }
   ]
