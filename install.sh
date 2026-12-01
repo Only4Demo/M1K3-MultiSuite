@@ -181,8 +181,16 @@ for rc in "$HOME/.zshrc" "$HOME/.bashrc"; do
     fi
 done
 
-if test "$(uname -s)" = "Linux" && command -v gsettings >/dev/null 2>&1; then
-    if gsettings list-schemas 2>/dev/null | grep -q "org.gnome.Terminal.ProfilesList"; then
+if test "$(uname -s)" = "Linux"; then
+    test -x "$HOME/.local/bin/oh-my-posh" && sudo ln -sf "$HOME/.local/bin/oh-my-posh" /usr/local/bin/oh-my-posh 2>/dev/null || true
+    sudo touch /root/.bashrc 2>/dev/null || true
+    if ! sudo grep -q "M1K3-MultiSuite" /root/.bashrc 2>/dev/null; then
+        sudo cp -a /root/.bashrc "${M1K3_MS_BACKUP_DIR}/root_.bashrc" 2>/dev/null || true
+        printf '\n# >>> M1K3-MultiSuite >>>\n%s\n# <<< M1K3-MultiSuite <<<\n' "$HOOK_LINE" | sudo tee -a /root/.bashrc >/dev/null || true
+        m1k3_log "SUCCESS" "$STAGE" "profile-hook" "LINK" "/root/.bashrc" "file" "4-Bausteine-Profil fuer root verknuepft" "false" "null" "${M1K3_MS_BACKUP_DIR}/root_.bashrc" "true" "linked" "/root/.bashrc" 0 0 ""
+    fi
+
+    if command -v gsettings >/dev/null 2>&1 && gsettings list-schemas 2>/dev/null | grep -q "org.gnome.Terminal.ProfilesList"; then
         def_prof="$(gsettings get org.gnome.Terminal.ProfilesList default 2>/dev/null | tr -d "'")"
         if test -n "$def_prof"; then
             prof_path="org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profiles:/:${def_prof}/"
