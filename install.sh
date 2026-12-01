@@ -89,7 +89,7 @@ if test "$(uname -s)" = "Linux"; then
         omp_arch="amd64"
         test "$(uname -m)" = "aarch64" && omp_arch="arm64"
         omp_dest="$HOME/.local/bin/oh-my-posh"
-        if m1k3_download "https://github.com{omp_arch}" "$omp_dest" && chmod +x "$omp_dest"; then
+        if m1k3_download "https://://github.com{omp_arch}" "$omp_dest" && chmod +x "$omp_dest"; then
             end_ms="$(m1k3_now_ms)"
             m1k3_log "SUCCESS" "Must2Have" "fallback" "INSTALL" "oh-my-posh" "github-bin" "Installiert nach ~/.local/bin" "false" "null" "" "true" "latest" "$omp_dest" "$((end_ms - start_ms))" 0 "rm -f $omp_dest"
         else
@@ -102,7 +102,7 @@ if test "$(uname -s)" = "Linux"; then
         arch_deb="amd64"
         test "$(uname -m)" = "aarch64" && arch_deb="aarch64"
         tmp_deb="/tmp/fastfetch.deb"
-        if m1k3_download "https://github.com{arch_deb}.deb" "$tmp_deb"; then
+        if m1k3_download "https://://github.com{arch_deb}.deb" "$tmp_deb"; then
             chmod 644 "$tmp_deb"
             inst_err="$(sudo dpkg -i "$tmp_deb" 2>&1 && sudo apt-get install -f -y 2>&1)" && inst_ok=1 || inst_ok=0
             if test "$inst_ok" -eq 1; then
@@ -120,7 +120,7 @@ if test "$(uname -s)" = "Linux"; then
     if test "$PM" = "apt" && ! command -v google-chrome >/dev/null 2>&1 && test "$(uname -m)" = "x86_64"; then
         start_ms="$(m1k3_now_ms)"
         tmp_chrome="/tmp/google-chrome.deb"
-        if m1k3_download "https://google.com" "$tmp_chrome"; then
+        if m1k3_download "https://://google.com" "$tmp_chrome"; then
             chmod 644 "$tmp_chrome"
             inst_err="$(sudo dpkg -i "$tmp_chrome" 2>&1 && sudo apt-get install -f -y 2>&1)" && inst_ok=1 || inst_ok=0
             if test "$inst_ok" -eq 1; then
@@ -142,7 +142,7 @@ fi
 if test ! -d "$HOME/.local/share/blesh" && command -v git >/dev/null 2>&1 && command -v make >/dev/null 2>&1; then
     start_ms="$(m1k3_now_ms)"
     tmp_ble="$(mktemp -d)"
-    if git clone --recursive --depth 1 --shallow-submodules https://github.com "$tmp_ble" >/dev/null 2>&1 && make -C "$tmp_ble" install PREFIX="$HOME/.local" >/dev/null 2>&1; then
+    if git clone --recursive --depth 1 --shallow-submodules https://://github.com "$tmp_ble" >/dev/null 2>&1 && make -C "$tmp_ble" install PREFIX="$HOME/.local" >/dev/null 2>&1; then
         end_ms="$(m1k3_now_ms)"
         m1k3_log "SUCCESS" "Must2Have" "ble.sh" "INSTALL" "ble.sh" "git+make" "Bash Vorschlags-History installiert" "false" "null" "" "true" "latest" "$HOME/.local/share/blesh/ble.sh" "$((end_ms - start_ms))" 0 "rm -rf $HOME/.local/share/blesh"
     fi
