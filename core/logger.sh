@@ -7,8 +7,9 @@ fi
 M1K3_MS_RUN_ID="$(date +"%Y%m%d-%H%M%S")"
 M1K3_MS_LOG_DIR="${M1K3_MS_ROOT}/logs"
 M1K3_MS_BACKUP_DIR="${M1K3_MS_LOG_DIR}/backups/${M1K3_MS_RUN_ID}"
-M1K3_MS_TEXT_LOG="${M1K3_MS_LOG_DIR}/M1K3-MultiSuite_${M1K3_MS_RUN_ID}.log"
-M1K3_MS_JSON_LOG="${M1K3_MS_LOG_DIR}/M1K3-MultiSuite_rollback_${M1K3_MS_RUN_ID}.jsonl"
+M1K3_MS_HOST="$(hostname -s 2>/dev/null || hostname)"
+M1K3_MS_TEXT_LOG="${M1K3_MS_LOG_DIR}/${M1K3_MS_HOST}_M1K3-MultiSuite_${M1K3_MS_RUN_ID}.log"
+M1K3_MS_JSON_LOG="${M1K3_MS_LOG_DIR}/${M1K3_MS_HOST}_M1K3-MultiSuite_rollback_${M1K3_MS_RUN_ID}.jsonl"
 
 mkdir -p "${M1K3_MS_LOG_DIR}" "${M1K3_MS_BACKUP_DIR}"
 
@@ -40,7 +41,8 @@ m1k3_json_escape() {
     s="${s//\"/\\\"}"
     s="${s//$'
 '/\\n}"
-    s="${s//$''/}"
+    s="${s//$'
+'/}"
     s="${s//$'	'/\\t}"
     printf '%s' "$s"
 }

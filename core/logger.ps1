@@ -8,8 +8,9 @@ if (-not $env:M1K3_MS_ROOT) {
 $script:M1K3_MS_RunId      = Get-Date -Format "yyyyMMdd-HHmmss"
 $script:M1K3_MS_LogDir     = Join-Path $env:M1K3_MS_ROOT "logs"
 $script:M1K3_MS_BackupDir  = Join-Path $script:M1K3_MS_LogDir "backups\$($script:M1K3_MS_RunId)"
-$script:M1K3_MS_TextLog    = Join-Path $script:M1K3_MS_LogDir "M1K3-MultiSuite_$($script:M1K3_MS_RunId).log"
-$script:M1K3_MS_JsonLog    = Join-Path $script:M1K3_MS_LogDir "M1K3-MultiSuite_rollback_$($script:M1K3_MS_RunId).jsonl"
+$script:M1K3_MS_Host       = $env:COMPUTERNAME
+$script:M1K3_MS_TextLog    = Join-Path $script:M1K3_MS_LogDir "$($script:M1K3_MS_Host)_M1K3-MultiSuite_$($script:M1K3_MS_RunId).log"
+$script:M1K3_MS_JsonLog    = Join-Path $script:M1K3_MS_LogDir "$($script:M1K3_MS_Host)_M1K3-MultiSuite_rollback_$($script:M1K3_MS_RunId).jsonl"
 
 foreach ($dir in @($script:M1K3_MS_LogDir, $script:M1K3_MS_BackupDir)) {
     if (-not (Test-Path -LiteralPath $dir)) {

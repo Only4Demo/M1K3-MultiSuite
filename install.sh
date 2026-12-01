@@ -124,7 +124,7 @@ if test "$(uname -s)" = "Linux"; then
     if test "$PM" = "apt" && ! command -v google-chrome >/dev/null 2>&1 && test "$(uname -m)" = "x86_64"; then
         start_ms="$(m1k3_now_ms)"
         tmp_chrome="/tmp/google-chrome.deb"
-        if m1k3_download "https://://google.com/linux/direct/google-chrome-stable_current_amd64.deb" "$tmp_chrome"; then
+        if m1k3_download "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb" "$tmp_chrome"; then
             chmod 644 "$tmp_chrome"
             inst_err="$(sudo dpkg -i "$tmp_chrome" 2>&1 && sudo apt-get install -f -y 2>&1)" && inst_ok=1 || inst_ok=0
             if test "$inst_ok" -eq 1; then
