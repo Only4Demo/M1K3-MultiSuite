@@ -151,6 +151,68 @@ if test "$(uname -s)" = "Linux"; then
         fi
     fi
 
+    if test "$STAGE_LOWER" = "nice4have"; then
+        sys_arch="$(uname -m)"
+        while IFS=$'\t' read -r fb_name fb_cmd fb_repo fb_pattern; do
+            if command -v "$fb_cmd" >/dev/null 2>&1; then
+                m1k3_log "INFO" "Nice4Have" "github-release" "CHECK" "$fb_name" "github" "Bereits installiert" "true" "existing" "" "true" "existing" "$(command -v "$fb_cmd")" 0 0 ""
+                continue
+            fi
+            if test -z "$fb_pattern" || test "$fb_pattern" = "null"; then
+                continue
+            fi
+            start_ms="$(m1k3_now_ms)"
+            dl_url="$(python3 - "$fb_repo" "$fb_pattern" << 'PY'
+import json, sys, urllib.request
+_, repo, pat = sys.argv
+api = "https://" + "://github.com" + repo + "/releases/latest"
+req = urllib.request.Request(api, headers={"User-Agent": "M1K3-MultiSuite"})
+try:
+    with urllib.request.urlopen(req, timeout=15) as r:
+        data = json.load(r)
+    for a in data.get("assets", []):
+        u = a.get("browser_download_url", "")
+        if u.endswith(pat):
+            print(u)
+            break
+except Exception:
+    pass
+PY
+)"
+            if test -n "$dl_url"; then
+                tmp_dir="$(mktemp -d)"
+                archive_file="${tmp_dir}/pkg_archive"
+                if m1k3_download "$dl_url" "$archive_file"; then
+                    case "$dl_url" in
+                        *.tar.gz|*.tgz) tar -xzf "$archive_file" -C "$tmp_dir" >/dev/null 2>&1 || true ;;
+                        *.zip)          unzip -oq "$archive_file" -d "$tmp_dir" >/dev/null 2>&1 || true ;;
+                    esac
+                    found_bin="$(find "$tmp_dir" -type f -name "$fb_cmd" | head -n1 || true)"
+                    if test -n "$found_bin"; then
+                        chmod +x "$found_bin"
+                        mv "$found_bin" "$HOME/.local/bin/$fb_cmd"
+                        end_ms="$(m1k3_now_ms)"
+                        m1k3_log "SUCCESS" "Nice4Have" "github-release" "INSTALL" "$fb_name" "$fb_repo" "Installiert nach ~/.local/bin/$fb_cmd" "false" "null" "" "true" "latest" "$HOME/.local/bin/$fb_cmd" "$((end_ms - start_ms))" 0 "rm -f $HOME/.local/bin/$fb_cmd"
+                    else
+                        m1k3_log "ERROR" "Nice4Have" "github-release" "INSTALL" "$fb_name" "$fb_repo" "Binary $fb_cmd im Archiv nicht gefunden" "false" "null" "" "false" "null" "" 0 1 ""
+                    fi
+                else
+                    m1k3_log "ERROR" "Nice4Have" "github-release" "INSTALL" "$fb_name" "$fb_repo" "Download-Fehler: $M1K3_LAST_DL_ERR" "false" "null" "" "false" "null" "" 0 1 ""
+                fi
+                rm -rf "$tmp_dir"
+            else
+                m1k3_log "ERROR" "Nice4Have" "github-release" "INSTALL" "$fb_name" "$fb_repo" "Kein passendes Release-Asset fuer $fb_pattern gefunden" "false" "null" "" "false" "null" "" 0 1 ""
+            fi
+        done < <(python3 - "${M1K3_MS_ROOT}/config/manifest.json" "$sys_arch" << 'PY'
+import json, sys
+_, mpath, arch = sys.argv
+data = json.load(open(mpath, encoding="utf-8"))
+for item in data.get("LinuxReleaseFallbacks", []):
+    print(f"{item['name']}\t{item['cmd']}\t{item['repo']}\t{item.get(arch) or 'null'}")
+PY
+)
+    fi
+
     command -v fdfind >/dev/null 2>&1 && ! command -v fd >/dev/null 2>&1 && ln -sf "$(command -v fdfind)" "$HOME/.local/bin/fd"
     command -v batcat >/dev/null 2>&1 && ! command -v bat >/dev/null 2>&1 && ln -sf "$(command -v batcat)" "$HOME/.local/bin/bat"
 fi

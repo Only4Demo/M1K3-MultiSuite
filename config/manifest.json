@@ -242,5 +242,49 @@
       "dnf": null,
       "pacman": null
     }
+  ],
+  "LinuxReleaseFallbacks": [
+    {
+      "name": "lazygit",
+      "cmd": "lazygit",
+      "repo": "jesseduffield/lazygit",
+      "x86_64": "Linux_x86_64.tar.gz",
+      "aarch64": "Linux_arm64.tar.gz"
+    },
+    {
+      "name": "yazi",
+      "cmd": "yazi",
+      "repo": "sxyazi/yazi",
+      "x86_64": "x86_64-unknown-linux-gnu.zip",
+      "aarch64": "aarch64-unknown-linux-gnu.zip"
+    },
+    {
+      "name": "xh",
+      "cmd": "xh",
+      "repo": "ducaale/xh",
+      "x86_64": "x86_64-unknown-linux-musl.tar.gz",
+      "aarch64": "aarch64-unknown-linux-musl.tar.gz"
+    },
+    {
+      "name": "gping",
+      "cmd": "gping",
+      "repo": "orf/gping",
+      "x86_64": "Linux-musl-x86_64.tar.gz",
+      "aarch64": "Linux-musl-aarch64.tar.gz"
+    },
+    {
+      "name": "doggo",
+      "cmd": "doggo",
+      "repo": "mr-karan/doggo",
+      "x86_64": "Linux_x86_64.tar.gz",
+      "aarch64": "Linux_arm64.tar.gz"
+    },
+    {
+      "name": "trippy",
+      "cmd": "trip",
+      "repo": "fujiapple852/trippy",
+      "x86_64": "x86_64-unknown-linux-musl.tar.gz",
+      "aarch64": "aarch64-unknown-linux-musl.tar.gz"
+    }
   ]
 }
