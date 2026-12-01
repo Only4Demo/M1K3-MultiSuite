@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+m1k3_detect_pkg_mgr() {
+    if [[ "$(uname -s)" == "Darwin" ]]; then
+        if command -v port >/dev/null 2>&1; then echo "port"
+        elif command -v brew >/dev/null 2>&1; then echo "brew"
+        else echo "none"; fi
+    else
+        for pm in apt dnf pacman; do
+            if command -v "$pm" >/dev/null 2>&1; then echo "$pm"; return; fi
+        done
+        echo "none"
+    fi
+}
+
+m1k3_install_pkg() {
+    local stage="$1" name="$2" cmd="$3" pkg_id="$4" pm="$5"
+    if [[ -z "$pkg_id" || "$pkg_id" == "null" || "$pm" == "none" ]]; then
+        m1k3_log "INFO" "$stage" "pkg-manager" "SKIP" "$name" "$pm" "Kein Paket-Mapping fuer $pm"
+        return 0
+    fi
+    if [[ -n "$cmd" && "$cmd" != "null" ]] && command -v "$cmd" >/dev/null 2>&1; then
+        local ver="$("$cmd" --version 2>/dev/null | head -n1 || echo "installed")"
+        m1k3_log "INFO" "$stage" "pkg-manager" "CHECK" "$name" "$pm" "Bereits installiert" "true" "$ver" "" "true" "$ver" "$(command -v "$cmd")" 0 0 ""
+        return 0
+    fi
+    local install_cmd="" rollback_cmd=""
+    case "$pm" in
+        port)   install_cmd="sudo port -N install $pkg_id"; rollback_cmd="sudo port uninstall $pkg_id" ;;
+        brew)   install_cmd="brew install $pkg_id"; rollback_cmd="brew uninstall $pkg_id" ;;
+        apt)    install_cmd="sudo apt-get install -y $pkg_id"; rollback_cmd="sudo apt-get remove -y $pkg_id" ;;
+        dnf)    install_cmd="sudo dnf install -y $pkg_id"; rollback_cmd="sudo dnf remove -y $pkg_id" ;;
+        pacman) install_cmd="sudo pacman -S --noconfirm $pkg_id"; rollback_cmd="sudo pacman -R --noconfirm $pkg_id" ;;
+    esac
+    local start_ms end_ms dur_ms ec=0
+    start_ms="$(m1k3_now_ms)"
+    eval "$install_cmd" || ec=$?
+    end_ms="$(m1k3_now_ms)"
+    dur_ms=$(( end_ms - start_ms ))
+    if [[ $ec -eq 0 ]]; then
+        local bin_path=""
+        [[ -n "$cmd" && "$cmd" != "null" ]] && bin_path="$(command -v "$cmd" 2>/dev/null || true)"
+        m1k3_log "SUCCESS" "$stage" "pkg-manager" "INSTALL" "$name" "$pm" "Installiert ($pkg_id)" "false" "null" "" "true" "latest" "$bin_path" "$dur_ms" 0 "$rollback_cmd"
+    else
+        m1k3_log "ERROR" "$stage" "pkg-manager" "INSTALL" "$name" "$pm" "Fehler bei $pkg_id" "false" "null" "" "false" "null" "" "$dur_ms" "$ec" ""
+    fi
+}
