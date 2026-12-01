@@ -1,9 +1,18 @@
+﻿function Update-M1K3SessionPath {
+    $machinePath = [System.Environment]::GetEnvironmentVariable("Path", "Machine")
+    $userPath    = [System.Environment]::GetEnvironmentVariable("Path", "User")
+    $env:PATH    = "$userPath;$machinePath"
+}
+
 function Install-M1K3Package {
     param([string]$Stage, [string]$Name, [string]$Cmd, [string]$WingetId)
+
     if ([string]::IsNullOrWhiteSpace($WingetId)) {
         Write-M1K3Log -Level "INFO" -Stage $Stage -Module "pkg-manager" -Action "SKIP" -Target $Name -PkgSource "winget" -Message "Kein winget-Mapping"
         return
     }
+
+    Update-M1K3SessionPath
     if (-not [string]::IsNullOrWhiteSpace($Cmd)) {
         $existing = Get-Command $Cmd -ErrorAction SilentlyContinue
         if ($existing) {
@@ -13,10 +22,17 @@ function Install-M1K3Package {
             return
         }
     }
+
     Invoke-M1K3TrackedAction -Stage $Stage -Module "pkg-manager" -Action "INSTALL" -Target $Name -PkgSource "winget" `
         -StateBefore @{ installed = $false; version = $null } `
         -RollbackCmd "winget uninstall --id $WingetId --silent" `
-        -Command { winget install --id $WingetId --exact --silent --accept-package-agreements --accept-source-agreements } `
+        -Command {
+            winget install --id $WingetId --exact --silent --accept-package-agreements --accept-source-agreements
+            if ($LASTEXITCODE -ne 0) {
+                winget install --id $WingetId --exact --silent --scope user --accept-package-agreements --accept-source-agreements
+            }
+            Update-M1K3SessionPath
+        } `
         -StateAfterProbe {
             $after = if ($Cmd) { Get-Command $Cmd -ErrorAction SilentlyContinue } else { $null }
             return @{ installed = $true; version = "latest"; config_path = if ($after) { $after.Source } else { $WingetId } }

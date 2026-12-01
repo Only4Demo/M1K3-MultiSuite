@@ -53,7 +53,7 @@
     {
       "name": "google-chrome",
       "cmd": null,
-      "winget": "Google.Chrome",
+      "winget": "Google.Chrome.EXE",
       "port": null,
       "brew": "--cask google-chrome",
       "apt": null,
