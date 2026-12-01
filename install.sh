@@ -18,15 +18,19 @@ while test $# -gt 0; do
     esac
 done
 
+M1K3_LAST_DL_ERR=""
 m1k3_download() {
     local url="$1" dest="$2"
+    M1K3_LAST_DL_ERR=""
     if command -v curl >/dev/null 2>&1; then
-        curl -fL --retry 2 "$url" -o "$dest"
-    elif command -v wget >/dev/null 2>&1; then
-        wget -q -O "$dest" "$url"
-    else
-        return 1
+        M1K3_LAST_DL_ERR="$(curl -4 -fsSL --connect-timeout 10 --retry 2 "$url" -o "$dest" 2>&1)" && return 0
+        M1K3_LAST_DL_ERR="$(curl -fsSL --connect-timeout 10 --retry 2 "$url" -o "$dest" 2>&1)" && return 0
     fi
+    if command -v wget >/dev/null 2>&1; then
+        M1K3_LAST_DL_ERR="$(wget -4 -q -O "$dest" "$url" 2>&1)" && return 0
+        M1K3_LAST_DL_ERR="$(wget -q -O "$dest" "$url" 2>&1)" && return 0
+    fi
+    return 1
 }
 
 if test -n "$ROLLBACK_FILE"; then
@@ -52,7 +56,7 @@ m1k3_log "INFO" "$STAGE" "installer" "START" "M1K3-MultiSuite" "$PM" "Starte Dep
 
 if test "$PM" = "apt"; then
     sudo apt-get update -y || true
-    sudo apt-get install -y curl wget unzip || true
+    sudo apt-get install -y curl wget unzip ca-certificates || true
 fi
 
 STAGES_TO_RUN=("Must2Have")
@@ -87,7 +91,7 @@ if test "$(uname -s)" = "Linux"; then
             end_ms="$(m1k3_now_ms)"
             m1k3_log "SUCCESS" "Must2Have" "fallback" "INSTALL" "oh-my-posh" "omp-script" "Installiert nach ~/.local/bin" "false" "null" "" "true" "latest" "$HOME/.local/bin/oh-my-posh" "$((end_ms - start_ms))" 0 "rm -f $HOME/.local/bin/oh-my-posh"
         else
-            m1k3_log "ERROR" "Must2Have" "fallback" "INSTALL" "oh-my-posh" "omp-script" "Download/Installation fehlgeschlagen" "false" "null" "" "false" "null" "" 0 1 ""
+            m1k3_log "ERROR" "Must2Have" "fallback" "INSTALL" "oh-my-posh" "omp-script" "Fehler: ${M1K3_LAST_DL_ERR:-apt/install fehlgeschlagen}" "false" "null" "" "false" "null" "" 0 1 ""
         fi
         rm -f "$tmp_omp"
     fi
@@ -101,7 +105,7 @@ if test "$(uname -s)" = "Linux"; then
             end_ms="$(m1k3_now_ms)"
             m1k3_log "SUCCESS" "Must2Have" "fallback" "INSTALL" "fastfetch" "github-deb" "Installiert via GitHub Release .deb" "false" "null" "" "true" "latest" "/usr/bin/fastfetch" "$((end_ms - start_ms))" 0 "sudo apt-get remove -y fastfetch"
         else
-            m1k3_log "ERROR" "Must2Have" "fallback" "INSTALL" "fastfetch" "github-deb" "Download/Installation fehlgeschlagen" "false" "null" "" "false" "null" "" 0 1 ""
+            m1k3_log "ERROR" "Must2Have" "fallback" "INSTALL" "fastfetch" "github-deb" "Fehler: ${M1K3_LAST_DL_ERR:-apt/install fehlgeschlagen}" "false" "null" "" "false" "null" "" 0 1 ""
         fi
         rm -f "$tmp_deb"
     fi
@@ -113,7 +117,7 @@ if test "$(uname -s)" = "Linux"; then
             end_ms="$(m1k3_now_ms)"
             m1k3_log "SUCCESS" "Must2Have" "fallback" "INSTALL" "google-chrome" "google-deb" "Google Chrome installiert" "false" "null" "" "true" "stable" "/usr/bin/google-chrome" "$((end_ms - start_ms))" 0 "sudo apt-get remove -y google-chrome-stable"
         else
-            m1k3_log "ERROR" "Must2Have" "fallback" "INSTALL" "google-chrome" "google-deb" "Download/Installation fehlgeschlagen" "false" "null" "" "false" "null" "" 0 1 ""
+            m1k3_log "ERROR" "Must2Have" "fallback" "INSTALL" "google-chrome" "google-deb" "Fehler: ${M1K3_LAST_DL_ERR:-apt/install fehlgeschlagen}" "false" "null" "" "false" "null" "" 0 1 ""
         fi
         rm -f "$tmp_chrome"
     fi
