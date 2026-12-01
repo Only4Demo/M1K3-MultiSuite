@@ -1,30 +1,246 @@
 {
   "Must2Have": [
-    { "name": "powershell", "cmd": "pwsh", "winget": "Microsoft.PowerShell", "port": null, "brew": null, "apt": null, "dnf": null, "pacman": null },
-    { "name": "oh-my-posh", "cmd": "oh-my-posh", "winget": "JanDeDobbeleer.OhMyPosh", "port": "oh-my-posh", "brew": "jandedobbeleer/oh-my-posh/oh-my-posh", "apt": null, "dnf": null, "pacman": null },
-    { "name": "btop", "cmd": "btop", "winget": "aristocratos.btop4win", "port": "btop", "brew": "btop", "apt": "btop", "dnf": "btop", "pacman": "btop" },
-    { "name": "fastfetch", "cmd": "fastfetch", "winget": "Fastfetch-cli.Fastfetch", "port": "fastfetch", "brew": "fastfetch", "apt": "fastfetch", "dnf": "fastfetch", "pacman": "fastfetch" },
-    { "name": "zsh-autosuggestions", "cmd": null, "winget": null, "port": "zsh-autosuggestions", "brew": "zsh-autosuggestions", "apt": "zsh-autosuggestions", "dnf": "zsh-autosuggestions", "pacman": "zsh-autosuggestions" },
-    { "name": "google-chrome", "cmd": null, "winget": "Google.Chrome", "port": null, "brew": "--cask google-chrome", "apt": null, "dnf": null, "pacman": null }
+    {
+      "name": "powershell",
+      "cmd": "pwsh",
+      "winget": "Microsoft.PowerShell",
+      "port": null,
+      "brew": null,
+      "apt": null,
+      "dnf": null,
+      "pacman": null
+    },
+    {
+      "name": "oh-my-posh",
+      "cmd": "oh-my-posh",
+      "winget": "JanDeDobbeleer.OhMyPosh",
+      "port": "oh-my-posh",
+      "brew": "jandedobbeleer/oh-my-posh/oh-my-posh",
+      "apt": null,
+      "dnf": null,
+      "pacman": null
+    },
+    {
+      "name": "btop",
+      "cmd": "btop",
+      "winget": "aristocratos.btop4win",
+      "port": "btop",
+      "brew": "btop",
+      "apt": "btop",
+      "dnf": "btop",
+      "pacman": "btop"
+    },
+    {
+      "name": "fastfetch",
+      "cmd": "fastfetch",
+      "winget": "Fastfetch-cli.Fastfetch",
+      "port": "fastfetch",
+      "brew": "fastfetch",
+      "apt": null,
+      "dnf": "fastfetch",
+      "pacman": "fastfetch"
+    },
+    {
+      "name": "zsh-autosuggestions",
+      "cmd": null,
+      "winget": null,
+      "port": "zsh-autosuggestions",
+      "brew": "zsh-autosuggestions",
+      "apt": "zsh-autosuggestions",
+      "dnf": "zsh-autosuggestions",
+      "pacman": "zsh-autosuggestions"
+    },
+    {
+      "name": "google-chrome",
+      "cmd": null,
+      "winget": "Google.Chrome",
+      "port": null,
+      "brew": "--cask google-chrome",
+      "apt": null,
+      "dnf": null,
+      "pacman": null
+    }
   ],
   "Nice4Have": [
-    { "name": "eza", "cmd": "eza", "winget": "eza-community.eza", "port": "eza", "brew": "eza", "apt": "eza", "dnf": "eza", "pacman": "eza" },
-    { "name": "bat", "cmd": "bat", "winget": "sharkdp.bat", "port": "bat", "brew": "bat", "apt": "bat", "dnf": "bat", "pacman": "bat" },
-    { "name": "ripgrep", "cmd": "rg", "winget": "BurntSushi.ripgrep.MSVC", "port": "ripgrep", "brew": "ripgrep", "apt": "ripgrep", "dnf": "ripgrep", "pacman": "ripgrep" },
-    { "name": "fd", "cmd": "fd", "winget": "sharkdp.fd", "port": "fd", "brew": "fd", "apt": "fd-find", "dnf": "fd-find", "pacman": "fd" },
-    { "name": "zoxide", "cmd": "zoxide", "winget": "ajeetdsouza.zoxide", "port": "zoxide", "brew": "zoxide", "apt": "zoxide", "dnf": "zoxide", "pacman": "zoxide" },
-    { "name": "fzf", "cmd": "fzf", "winget": "junegunn.fzf", "port": "fzf", "brew": "fzf", "apt": "fzf", "dnf": "fzf", "pacman": "fzf" },
-    { "name": "yazi", "cmd": "yazi", "winget": "sxyazi.yazi", "port": "yazi", "brew": "yazi", "apt": null, "dnf": null, "pacman": "yazi" },
-    { "name": "mc", "cmd": "mc", "winget": "GNU.MidnightCommander", "port": "mc", "brew": "midnight-commander", "apt": "mc", "dnf": "mc", "pacman": "mc" },
-    { "name": "lazygit", "cmd": "lazygit", "winget": "JesseDuffield.lazygit", "port": "lazygit", "brew": "lazygit", "apt": null, "dnf": null, "pacman": "lazygit" },
-    { "name": "git-delta", "cmd": "delta", "winget": "dandavison.delta", "port": "git-delta", "brew": "git-delta", "apt": "git-delta", "dnf": "git-delta", "pacman": "git-delta" },
-    { "name": "jq", "cmd": "jq", "winget": "jqlang.jq", "port": "jq", "brew": "jq", "apt": "jq", "dnf": "jq", "pacman": "jq" },
-    { "name": "yq", "cmd": "yq", "winget": "MikeFarah.yq", "port": "yq", "brew": "yq", "apt": "yq", "dnf": "yq", "pacman": "yq" },
-    { "name": "tealdeer", "cmd": "tldr", "winget": "dbrgn.tealdeer", "port": "tealdeer", "brew": "tealdeer", "apt": "tealdeer", "dnf": "tealdeer", "pacman": "tealdeer" },
-    { "name": "trippy", "cmd": "trip", "winget": "fujiapple852.trippy", "port": "trippy", "brew": "trippy", "apt": null, "dnf": null, "pacman": "trippy" },
-    { "name": "doggo", "cmd": "doggo", "winget": "mr-karan.doggo", "port": "doggo", "brew": "doggo", "apt": null, "dnf": null, "pacman": null },
-    { "name": "xh", "cmd": "xh", "winget": "ducaale.xh", "port": "xh", "brew": "xh", "apt": null, "dnf": null, "pacman": "xh" },
-    { "name": "gping", "cmd": "gping", "winget": "orf.gping", "port": "gping", "brew": "gping", "apt": null, "dnf": null, "pacman": "gping" },
-    { "name": "gsudo", "cmd": "gsudo", "winget": "gerardog.gsudo", "port": null, "brew": null, "apt": null, "dnf": null, "pacman": null }
+    {
+      "name": "eza",
+      "cmd": "eza",
+      "winget": "eza-community.eza",
+      "port": "eza",
+      "brew": "eza",
+      "apt": "eza",
+      "dnf": "eza",
+      "pacman": "eza"
+    },
+    {
+      "name": "bat",
+      "cmd": "bat",
+      "winget": "sharkdp.bat",
+      "port": "bat",
+      "brew": "bat",
+      "apt": "bat",
+      "dnf": "bat",
+      "pacman": "bat"
+    },
+    {
+      "name": "ripgrep",
+      "cmd": "rg",
+      "winget": "BurntSushi.ripgrep.MSVC",
+      "port": "ripgrep",
+      "brew": "ripgrep",
+      "apt": "ripgrep",
+      "dnf": "ripgrep",
+      "pacman": "ripgrep"
+    },
+    {
+      "name": "fd",
+      "cmd": "fd",
+      "winget": "sharkdp.fd",
+      "port": "fd",
+      "brew": "fd",
+      "apt": "fd-find",
+      "dnf": "fd-find",
+      "pacman": "fd"
+    },
+    {
+      "name": "zoxide",
+      "cmd": "zoxide",
+      "winget": "ajeetdsouza.zoxide",
+      "port": "zoxide",
+      "brew": "zoxide",
+      "apt": "zoxide",
+      "dnf": "zoxide",
+      "pacman": "zoxide"
+    },
+    {
+      "name": "fzf",
+      "cmd": "fzf",
+      "winget": "junegunn.fzf",
+      "port": "fzf",
+      "brew": "fzf",
+      "apt": "fzf",
+      "dnf": "fzf",
+      "pacman": "fzf"
+    },
+    {
+      "name": "yazi",
+      "cmd": "yazi",
+      "winget": "sxyazi.yazi",
+      "port": "yazi",
+      "brew": "yazi",
+      "apt": null,
+      "dnf": null,
+      "pacman": "yazi"
+    },
+    {
+      "name": "mc",
+      "cmd": "mc",
+      "winget": "GNU.MidnightCommander",
+      "port": "mc",
+      "brew": "midnight-commander",
+      "apt": "mc",
+      "dnf": "mc",
+      "pacman": "mc"
+    },
+    {
+      "name": "lazygit",
+      "cmd": "lazygit",
+      "winget": "JesseDuffield.lazygit",
+      "port": "lazygit",
+      "brew": "lazygit",
+      "apt": null,
+      "dnf": null,
+      "pacman": "lazygit"
+    },
+    {
+      "name": "git-delta",
+      "cmd": "delta",
+      "winget": "dandavison.delta",
+      "port": "git-delta",
+      "brew": "git-delta",
+      "apt": "git-delta",
+      "dnf": "git-delta",
+      "pacman": "git-delta"
+    },
+    {
+      "name": "jq",
+      "cmd": "jq",
+      "winget": "jqlang.jq",
+      "port": "jq",
+      "brew": "jq",
+      "apt": "jq",
+      "dnf": "jq",
+      "pacman": "jq"
+    },
+    {
+      "name": "yq",
+      "cmd": "yq",
+      "winget": "MikeFarah.yq",
+      "port": "yq",
+      "brew": "yq",
+      "apt": "yq",
+      "dnf": "yq",
+      "pacman": "yq"
+    },
+    {
+      "name": "tealdeer",
+      "cmd": "tldr",
+      "winget": "dbrgn.tealdeer",
+      "port": "tealdeer",
+      "brew": "tealdeer",
+      "apt": "tealdeer",
+      "dnf": "tealdeer",
+      "pacman": "tealdeer"
+    },
+    {
+      "name": "trippy",
+      "cmd": "trip",
+      "winget": "fujiapple852.trippy",
+      "port": "trippy",
+      "brew": "trippy",
+      "apt": null,
+      "dnf": null,
+      "pacman": "trippy"
+    },
+    {
+      "name": "doggo",
+      "cmd": "doggo",
+      "winget": "mr-karan.doggo",
+      "port": "doggo",
+      "brew": "doggo",
+      "apt": null,
+      "dnf": null,
+      "pacman": null
+    },
+    {
+      "name": "xh",
+      "cmd": "xh",
+      "winget": "ducaale.xh",
+      "port": "xh",
+      "brew": "xh",
+      "apt": null,
+      "dnf": null,
+      "pacman": "xh"
+    },
+    {
+      "name": "gping",
+      "cmd": "gping",
+      "winget": "orf.gping",
+      "port": "gping",
+      "brew": "gping",
+      "apt": null,
+      "dnf": null,
+      "pacman": "gping"
+    },
+    {
+      "name": "gsudo",
+      "cmd": "gsudo",
+      "winget": "gerardog.gsudo",
+      "port": null,
+      "brew": null,
+      "apt": null,
+      "dnf": null,
+      "pacman": null
+    }
   ]
 }

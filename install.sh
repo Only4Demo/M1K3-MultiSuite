@@ -41,6 +41,7 @@ m1k3_log "INFO" "$STAGE" "installer" "START" "M1K3-MultiSuite" "$PM" "Starte Dep
 
 if test "$PM" = "apt"; then
     sudo apt-get update -qq >/dev/null 2>&1 || true
+    sudo apt-get install -y -qq curl unzip >/dev/null 2>&1 || true
 fi
 
 STAGES_TO_RUN=("Must2Have")
@@ -70,9 +71,11 @@ export PATH="$HOME/.local/bin:$PATH"
 if test "$(uname -s)" = "Linux"; then
     if ! command -v oh-my-posh >/dev/null 2>&1; then
         start_ms="$(m1k3_now_ms)"
-        if curl -fsSL https://ohmyposh.dev | bash -s -- -d "$HOME/.local/bin" >/dev/null 2>&1; then
+        if curl -fsSL https://ohmyposh.dev | bash -s -- -d "$HOME/.local/bin"; then
             end_ms="$(m1k3_now_ms)"
             m1k3_log "SUCCESS" "Must2Have" "fallback" "INSTALL" "oh-my-posh" "omp-script" "Installiert nach ~/.local/bin" "false" "null" "" "true" "latest" "$HOME/.local/bin/oh-my-posh" "$((end_ms - start_ms))" 0 "rm -f $HOME/.local/bin/oh-my-posh"
+        else
+            m1k3_log "ERROR" "Must2Have" "fallback" "INSTALL" "oh-my-posh" "omp-script" "Download/Installation fehlgeschlagen" "false" "null" "" "false" "null" "" 0 1 ""
         fi
     fi
 
@@ -83,18 +86,20 @@ if test "$(uname -s)" = "Linux"; then
         deb_url="$(curl -fsSL https://github.com | grep -o "https://[^\"]*fastfetch-linux-${arch_deb}\.deb" | head -n1 || true)"
         if test -n "$deb_url"; then
             tmp_deb="/tmp/fastfetch.deb"
-            if curl -fsSL "$deb_url" -o "$tmp_deb" && sudo apt-get install -y "$tmp_deb" >/dev/null 2>&1; then
+            if curl -fsSL "$deb_url" -o "$tmp_deb" && sudo apt-get install -y "$tmp_deb"; then
                 end_ms="$(m1k3_now_ms)"
                 m1k3_log "SUCCESS" "Must2Have" "fallback" "INSTALL" "fastfetch" "github-deb" "Installiert via GitHub Release .deb" "false" "null" "" "true" "latest" "/usr/bin/fastfetch" "$((end_ms - start_ms))" 0 "sudo apt-get remove -y fastfetch"
             fi
             rm -f "$tmp_deb"
+        else
+            m1k3_log "ERROR" "Must2Have" "fallback" "INSTALL" "fastfetch" "github-deb" "Release-URL nicht gefunden" "false" "null" "" "false" "null" "" 0 1 ""
         fi
     fi
 
     if test "$PM" = "apt" && ! command -v google-chrome >/dev/null 2>&1 && test "$(uname -m)" = "x86_64"; then
         start_ms="$(m1k3_now_ms)"
         tmp_chrome="/tmp/google-chrome.deb"
-        if curl -fsSL "https://google.com" -o "$tmp_chrome" && sudo apt-get install -y "$tmp_chrome" >/dev/null 2>&1; then
+        if curl -fsSL "https://google.com" -o "$tmp_chrome" && sudo apt-get install -y "$tmp_chrome"; then
             end_ms="$(m1k3_now_ms)"
             m1k3_log "SUCCESS" "Must2Have" "fallback" "INSTALL" "google-chrome" "google-deb" "Google Chrome installiert" "false" "null" "" "true" "stable" "/usr/bin/google-chrome" "$((end_ms - start_ms))" 0 "sudo apt-get remove -y google-chrome-stable"
         fi
