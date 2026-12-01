@@ -147,7 +147,6 @@ if test "$(uname -s)" = "Linux"; then
             m1k3_log "SUCCESS" "Must2Have" "fonts" "INSTALL" "CaskaydiaCove Nerd Font Mono" "oh-my-posh" "Installiert via oh-my-posh font install" "false" "null" "" "true" "latest" "$HOME/.local/share/fonts" "$((end_ms - start_ms))" 0 "rm -rf $HOME/.local/share/fonts/CascadiaCode* && fc-cache -f"
         fi
     fi
-        rm -f "$tmp_zip"
     fi
 
     command -v fdfind >/dev/null 2>&1 && ! command -v fd >/dev/null 2>&1 && ln -sf "$(command -v fdfind)" "$HOME/.local/bin/fd"
