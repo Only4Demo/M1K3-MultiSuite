@@ -141,16 +141,12 @@ if test "$(uname -s)" = "Linux"; then
 
     if ! fc-list 2>/dev/null | grep -qi "CaskaydiaCove"; then
         start_ms="$(m1k3_now_ms)"
-        font_dir="$HOME/.local/share/fonts/CaskaydiaCove"
-        mkdir -p "$font_dir"
-        tmp_zip="/tmp/CascadiaCode.zip"
-        if m1k3_download "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/CascadiaCode.zip" "$tmp_zip" && unzip -oq "$tmp_zip" "*.ttf" -d "$font_dir"; then
-            fc-cache -f "$font_dir" >/dev/null 2>&1 || true
+        if command -v oh-my-posh >/dev/null 2>&1 && oh-my-posh font install CascadiaCode >/dev/null 2>&1; then
+            fc-cache -f "$HOME/.local/share/fonts" >/dev/null 2>&1 || true
             end_ms="$(m1k3_now_ms)"
-            m1k3_log "SUCCESS" "Must2Have" "fonts" "INSTALL" "CaskaydiaCove Nerd Font Mono" "nerd-fonts" "Installiert nach ~/.local/share/fonts" "false" "null" "" "true" "latest" "$font_dir" "$((end_ms - start_ms))" 0 "rm -rf $font_dir && fc-cache -f"
-        else
-            m1k3_log "ERROR" "Must2Have" "fonts" "INSTALL" "CaskaydiaCove Nerd Font Mono" "nerd-fonts" "Font-Download fehlgeschlagen: $M1K3_LAST_DL_ERR" "false" "null" "" "false" "null" "" 0 1 ""
+            m1k3_log "SUCCESS" "Must2Have" "fonts" "INSTALL" "CaskaydiaCove Nerd Font Mono" "oh-my-posh" "Installiert via oh-my-posh font install" "false" "null" "" "true" "latest" "$HOME/.local/share/fonts" "$((end_ms - start_ms))" 0 "rm -rf $HOME/.local/share/fonts/CascadiaCode* && fc-cache -f"
         fi
+    fi
         rm -f "$tmp_zip"
     fi
 
