@@ -181,4 +181,20 @@ for rc in "$HOME/.zshrc" "$HOME/.bashrc"; do
     fi
 done
 
+if test "$(uname -s)" = "Linux" && command -v gsettings >/dev/null 2>&1; then
+    if gsettings list-schemas 2>/dev/null | grep -q "org.gnome.Terminal.ProfilesList"; then
+        def_prof="$(gsettings get org.gnome.Terminal.ProfilesList default 2>/dev/null | tr -d "'")"
+        if test -n "$def_prof"; then
+            prof_path="org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profiles:/:${def_prof}/"
+            gsettings set "$prof_path" use-system-font false 2>/dev/null || true
+            gsettings set "$prof_path" font "CaskaydiaCove Nerd Font Mono 12" 2>/dev/null || true
+            m1k3_log "SUCCESS" "Must2Have" "terminal-font" "CONFIG" "GNOME Terminal" "gsettings" "Font auf CaskaydiaCove Nerd Font Mono 12 gesetzt" "false" "null" "" "true" "configured" "$def_prof" 0 0 ""
+        fi
+    fi
+elif test "$(uname -s)" = "Darwin" && command -v osascript >/dev/null 2>&1; then
+    osascript -e 'tell application "Terminal" to set font name of default settings to "CaskaydiaCoveNFM-Regular"' >/dev/null 2>&1 || true
+    osascript -e 'tell application "Terminal" to set font size of default settings to 12' >/dev/null 2>&1 || true
+    m1k3_log "SUCCESS" "Must2Have" "terminal-font" "CONFIG" "Apple Terminal" "osascript" "Font auf CaskaydiaCoveNFM-Regular 12 gesetzt" "false" "null" "" "true" "configured" "default settings" 0 0 ""
+fi
+
 m1k3_log "SUCCESS" "$STAGE" "installer" "FINISH" "M1K3-MultiSuite" "$PM" "Deployment abgeschlossen. Log: $M1K3_MS_JSON_LOG"

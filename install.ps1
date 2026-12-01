@@ -48,5 +48,21 @@ $bak = Backup-M1K3Target -Path $PROFILE
 $hook = "n# >>> M1K3-MultiSuite >>>n$env:M1K3_MS_ROOT = "$PSScriptRoot"n. "$env:M1K3_MS_ROOT\profiles\load-all.ps1"n# <<< M1K3-MultiSuite <<<n" Add-Content -LiteralPath $PROFILE -Value $hook -Encoding UTF8 Write-M1K3Log -Level "SUCCESS" -Stage $Stage -Module "profile-hook" -Action "LINK" -Target $PROFILE -PkgSource "file" 
 -Message "4-Bausteine-Profil verknuepft" -StateBefore @{ installed = $false; config_backup = $bak } -StateAfter @{ installed = $true; config_path = $PROFILE }
 }
+$wtSettings = Get-ChildItem -Path "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal*\LocalState\settings.json" -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($wtSettings) {
+    try {
+        $bakWt = Backup-M1K3Target -Path $wtSettings.FullName
+        $wtJson = Get-Content -LiteralPath $wtSettings.FullName -Raw | ConvertFrom-Json
+        if (-not $wtJson.profiles.defaults) { $wtJson.profiles | Add-Member -NotePropertyName "defaults" -NotePropertyValue ([PSCustomObject]@{}) -Force }
+        if (-not $wtJson.profiles.defaults.font) { $wtJson.profiles.defaults | Add-Member -NotePropertyName "font" -NotePropertyValue ([PSCustomObject]@{}) -Force }
+        $wtJson.profiles.defaults.font | Add-Member -NotePropertyName "face" -NotePropertyValue "CaskaydiaCove Nerd Font Mono" -Force
+        $wtJson | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $wtSettings.FullName -Encoding UTF8
+        Write-M1K3Log -Level "SUCCESS" -Stage "Must2Have" -Module "terminal-font" -Action "CONFIG" -Target "Windows Terminal" -PkgSource "json" `
+            -Message "Font auf CaskaydiaCove Nerd Font Mono gesetzt" -StateBefore @{ installed = $false; config_backup = $bakWt } -StateAfter @{ installed = $true; config_path = $wtSettings.FullName }
+    } catch {
+        Write-M1K3Log -Level "WARN" -Stage "Must2Have" -Module "terminal-font" -Action "CONFIG" -Target "Windows Terminal" -PkgSource "json" -Message "Konnte settings.json nicht anpassen: $($_.Exception.Message)"
+    }
+}
+
 Write-M1K3Log -Level "SUCCESS" -Stage $Stage -Module "installer" -Action "FINISH" -Target "M1K3-MultiSuite" -PkgSource "winget" `
 -Message "Deployment abgeschlossen. Log: $($script:M1K3_MS_JsonLog)"
