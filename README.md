@@ -22,14 +22,14 @@ Modulare Cross-Platform-Suite (**macOS, Linux, Windows**) zur standardisierten E
 
 ### macOS & Linux (`MacPorts` / `Homebrew` / `apt` / `dnf` / `pacman`)
 ```bash
-git clone https://github.com ~/M1K3-MultiSuite
+git clone https://github.com/Only4Demo/M1K3-MultiSuite.git ~/M1K3-MultiSuite
 cd ~/M1K3-MultiSuite
 ./install.sh --stage Must2Have   # oder --stage Nice4Have
 ```
 
 ### Windows (`winget` / PowerShell 5.1 & 7)
 ```powershell
-git clone https://github.com C:\Dev\M1K3-MultiSuite
+git clone https://github.com/Only4Demo/M1K3-MultiSuite.git C:\Dev\M1K3-MultiSuite
 cd C:\Dev\M1K3-MultiSuite
 .\install.ps1 -Stage Must2Have   # oder -Stage Nice4Have
 ```
@@ -48,3 +48,4 @@ Private Hostnamen, Ports oder SSH-Shortcuts (z. B. `ssh-home`) sind über `.giti
 
 > **Transparenz-Hinweis (AI-Assisted Engineering):**
 > Teile der Architektur, Skript-Module, Dokumentationen und Logging-Spezifikationen dieses Repositories wurden unter Einsatz von Künstlicher Intelligenz (LLMs) entworfen, strukturiert und refaktoriert. Alle Skripte werden vor dem produktiven Einsatz manuell geprüft und auf Zielsystemen validiert.
+

@@ -154,3 +154,4 @@ function Invoke-M1K3TrackedAction {
 
     return $exitCode
 }
+
