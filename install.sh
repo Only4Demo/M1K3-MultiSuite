@@ -86,14 +86,15 @@ export PATH="$HOME/.local/bin:$PATH"
 if test "$(uname -s)" = "Linux"; then
     if ! command -v oh-my-posh >/dev/null 2>&1; then
         start_ms="$(m1k3_now_ms)"
-        tmp_omp="/tmp/omp-install.sh"
-        if m1k3_download "https://ohmyposh.dev" "$tmp_omp" && bash "$tmp_omp" -d "$HOME/.local/bin"; then
+        omp_arch="amd64"
+        test "$(uname -m)" = "aarch64" && omp_arch="arm64"
+        omp_dest="$HOME/.local/bin/oh-my-posh"
+        if m1k3_download "https://github.com{omp_arch}" "$omp_dest" && chmod +x "$omp_dest"; then
             end_ms="$(m1k3_now_ms)"
-            m1k3_log "SUCCESS" "Must2Have" "fallback" "INSTALL" "oh-my-posh" "omp-script" "Installiert nach ~/.local/bin" "false" "null" "" "true" "latest" "$HOME/.local/bin/oh-my-posh" "$((end_ms - start_ms))" 0 "rm -f $HOME/.local/bin/oh-my-posh"
+            m1k3_log "SUCCESS" "Must2Have" "fallback" "INSTALL" "oh-my-posh" "github-bin" "Installiert nach ~/.local/bin" "false" "null" "" "true" "latest" "$omp_dest" "$((end_ms - start_ms))" 0 "rm -f $omp_dest"
         else
-            m1k3_log "ERROR" "Must2Have" "fallback" "INSTALL" "oh-my-posh" "omp-script" "Fehler: ${M1K3_LAST_DL_ERR:-apt/install fehlgeschlagen}" "false" "null" "" "false" "null" "" 0 1 ""
+            m1k3_log "ERROR" "Must2Have" "fallback" "INSTALL" "oh-my-posh" "github-bin" "Fehler: ${M1K3_LAST_DL_ERR:-chmod fehlgeschlagen}" "false" "null" "" "false" "null" "" 0 1 ""
         fi
-        rm -f "$tmp_omp"
     fi
 
     if test "$PM" = "apt" && ! command -v fastfetch >/dev/null 2>&1; then
@@ -101,11 +102,17 @@ if test "$(uname -s)" = "Linux"; then
         arch_deb="amd64"
         test "$(uname -m)" = "aarch64" && arch_deb="aarch64"
         tmp_deb="/tmp/fastfetch.deb"
-        if m1k3_download "https://github.com{arch_deb}.deb" "$tmp_deb" && sudo apt-get install -y "$tmp_deb"; then
-            end_ms="$(m1k3_now_ms)"
-            m1k3_log "SUCCESS" "Must2Have" "fallback" "INSTALL" "fastfetch" "github-deb" "Installiert via GitHub Release .deb" "false" "null" "" "true" "latest" "/usr/bin/fastfetch" "$((end_ms - start_ms))" 0 "sudo apt-get remove -y fastfetch"
+        if m1k3_download "https://github.com{arch_deb}.deb" "$tmp_deb"; then
+            chmod 644 "$tmp_deb"
+            inst_err="$(sudo dpkg -i "$tmp_deb" 2>&1 && sudo apt-get install -f -y 2>&1)" && inst_ok=1 || inst_ok=0
+            if test "$inst_ok" -eq 1; then
+                end_ms="$(m1k3_now_ms)"
+                m1k3_log "SUCCESS" "Must2Have" "fallback" "INSTALL" "fastfetch" "github-deb" "Installiert via GitHub Release .deb" "false" "null" "" "true" "latest" "/usr/bin/fastfetch" "$((end_ms - start_ms))" 0 "sudo apt-get remove -y fastfetch"
+            else
+                m1k3_log "ERROR" "Must2Have" "fallback" "INSTALL" "fastfetch" "github-deb" "dpkg-Fehler: $inst_err" "false" "null" "" "false" "null" "" 0 1 ""
+            fi
         else
-            m1k3_log "ERROR" "Must2Have" "fallback" "INSTALL" "fastfetch" "github-deb" "Fehler: ${M1K3_LAST_DL_ERR:-apt/install fehlgeschlagen}" "false" "null" "" "false" "null" "" 0 1 ""
+            m1k3_log "ERROR" "Must2Have" "fallback" "INSTALL" "fastfetch" "github-deb" "Download-Fehler: $M1K3_LAST_DL_ERR" "false" "null" "" "false" "null" "" 0 1 ""
         fi
         rm -f "$tmp_deb"
     fi
@@ -113,11 +120,17 @@ if test "$(uname -s)" = "Linux"; then
     if test "$PM" = "apt" && ! command -v google-chrome >/dev/null 2>&1 && test "$(uname -m)" = "x86_64"; then
         start_ms="$(m1k3_now_ms)"
         tmp_chrome="/tmp/google-chrome.deb"
-        if m1k3_download "https://google.com" "$tmp_chrome" && sudo apt-get install -y "$tmp_chrome"; then
-            end_ms="$(m1k3_now_ms)"
-            m1k3_log "SUCCESS" "Must2Have" "fallback" "INSTALL" "google-chrome" "google-deb" "Google Chrome installiert" "false" "null" "" "true" "stable" "/usr/bin/google-chrome" "$((end_ms - start_ms))" 0 "sudo apt-get remove -y google-chrome-stable"
+        if m1k3_download "https://google.com" "$tmp_chrome"; then
+            chmod 644 "$tmp_chrome"
+            inst_err="$(sudo dpkg -i "$tmp_chrome" 2>&1 && sudo apt-get install -f -y 2>&1)" && inst_ok=1 || inst_ok=0
+            if test "$inst_ok" -eq 1; then
+                end_ms="$(m1k3_now_ms)"
+                m1k3_log "SUCCESS" "Must2Have" "fallback" "INSTALL" "google-chrome" "google-deb" "Google Chrome installiert" "false" "null" "" "true" "stable" "/usr/bin/google-chrome" "$((end_ms - start_ms))" 0 "sudo apt-get remove -y google-chrome-stable"
+            else
+                m1k3_log "ERROR" "Must2Have" "fallback" "INSTALL" "google-chrome" "google-deb" "dpkg-Fehler: $inst_err" "false" "null" "" "false" "null" "" 0 1 ""
+            fi
         else
-            m1k3_log "ERROR" "Must2Have" "fallback" "INSTALL" "google-chrome" "google-deb" "Fehler: ${M1K3_LAST_DL_ERR:-apt/install fehlgeschlagen}" "false" "null" "" "false" "null" "" 0 1 ""
+            m1k3_log "ERROR" "Must2Have" "fallback" "INSTALL" "google-chrome" "google-deb" "Download-Fehler: $M1K3_LAST_DL_ERR" "false" "null" "" "false" "null" "" 0 1 ""
         fi
         rm -f "$tmp_chrome"
     fi
