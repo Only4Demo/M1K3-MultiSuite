@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -uo pipefail
 
 M1K3_MS_ROOT="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
 export M1K3_MS_ROOT
