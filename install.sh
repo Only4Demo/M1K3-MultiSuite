@@ -50,7 +50,7 @@ test "$STAGE_LOWER" = "nice4have" && STAGES_TO_RUN+=("Nice4Have")
 
 for st in "${STAGES_TO_RUN[@]}"; do
     while IFS=$'\t' read -r name cmd pkg_id; do
-        m1k3_install_pkg "$st" "$name" "$cmd" "$pkg_id" "$PM"
+        m1k3_install_pkg "$st" "$name" "$cmd" "$pkg_id" "$PM" || true
     done < <(python3 - "${M1K3_MS_ROOT}/config/manifest.json" "$st" "$PM" << 'PY'
 import json, sys
 _, manifest_path, stage_name, pm_name = sys.argv
