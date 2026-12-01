@@ -1,0 +1,154 @@
+#Requires -Version 5.1
+Set-StrictMode -Version Latest
+
+if (-not $env:M1K3_MS_ROOT) {
+    $env:M1K3_MS_ROOT = Split-Path -Parent $PSScriptRoot
+}
+
+$script:M1K3_MS_RunId      = Get-Date -Format "yyyyMMdd-HHmmss"
+$script:M1K3_MS_LogDir     = Join-Path $env:M1K3_MS_ROOT "logs"
+$script:M1K3_MS_BackupDir  = Join-Path $script:M1K3_MS_LogDir "backups\$($script:M1K3_MS_RunId)"
+$script:M1K3_MS_TextLog    = Join-Path $script:M1K3_MS_LogDir "M1K3-MultiSuite_$($script:M1K3_MS_RunId).log"
+$script:M1K3_MS_JsonLog    = Join-Path $script:M1K3_MS_LogDir "M1K3-MultiSuite_rollback_$($script:M1K3_MS_RunId).jsonl"
+
+foreach ($dir in @($script:M1K3_MS_LogDir, $script:M1K3_MS_BackupDir)) {
+    if (-not (Test-Path -LiteralPath $dir)) {
+        New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    }
+}
+
+function Get-M1K3OsInfo {
+    $cv = Get-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion" -ErrorAction SilentlyContinue
+    $build = if ($cv) { "$($cv.CurrentBuildNumber).$($cv.UBR)" } else { [System.Environment]::OSVersion.Version.ToString() }
+    $caption = if ($cv) { $cv.ProductName } else { "Windows" }
+    $arch = if ([Environment]::Is64BitOperatingSystem) { "x64" } else { "x86" }
+
+    return [ordered]@{
+        platform = "Windows"
+        distro   = $caption
+        build    = $build
+        arch     = $arch
+        ps_ver   = $PSVersionTable.PSVersion.ToString()
+    }
+}
+
+$script:M1K3_MS_OsInfo = Get-M1K3OsInfo
+
+function Backup-M1K3Target {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Path
+    )
+    if (Test-Path -LiteralPath $Path) {
+        $safeName = ($Path -replace '[:\\\/]', '_').Trim('_')
+        $dest = Join-Path $script:M1K3_MS_BackupDir $safeName
+        Copy-Item -LiteralPath $Path -Destination $dest -Recurse -Force
+        return $dest
+    }
+    return $null
+}
+
+function Write-M1K3Log {
+    [CmdletBinding()]
+    param(
+        [ValidateSet("INFO", "WARN", "ERROR", "SUCCESS", "ACTION")]
+        [string]$Level = "INFO",
+
+        [string]$Stage = "Core",
+        [string]$Module = "system",
+        [string]$Action = "LOG",
+        [string]$Target = "-",
+        [string]$PkgSource = "none",
+        [string]$Message = "",
+
+        [hashtable]$StateBefore = @{ installed = $false; version = $null; config_backup = $null },
+        [hashtable]$StateAfter  = @{ installed = $false; version = $null; config_path = $null },
+
+        [int]$DurationMs = 0,
+        [int]$ExitCode = 0,
+        [string]$RollbackCmd = ""
+    )
+
+    $timestamp = Get-Date -Format "yyyy-MM-ddTHH:mm:ss.fffzzz"
+
+    $colorMap = @{
+        "INFO"    = "Cyan"
+        "WARN"    = "Yellow"
+        "ERROR"   = "Red"
+        "SUCCESS" = "Green"
+        "ACTION"  = "Magenta"
+    }
+    $consoleLine = "[$($timestamp.Substring(11,8))] [$Level] [$Stage/$Module] $Target : $Message"
+    if ($DurationMs -gt 0) { $consoleLine += " (${DurationMs}ms, Exit: $ExitCode)" }
+    Write-Host $consoleLine -ForegroundColor $colorMap[$Level]
+
+    $textLine = "$timestamp | $Level | $Stage | $Module | $Action | $Target | Src:$PkgSource | Dur:${DurationMs}ms | Exit:$ExitCode | $Message"
+    Add-Content -LiteralPath $script:M1K3_MS_TextLog -Value $textLine -Encoding UTF8
+
+    $effectiveRollback = $null
+    if ($ExitCode -eq 0 -and -not $StateBefore.installed -and -not [string]::IsNullOrWhiteSpace($RollbackCmd)) {
+        $effectiveRollback = $RollbackCmd
+    }
+
+    $entry = [ordered]@{
+        timestamp    = $timestamp
+        run_id       = $script:M1K3_MS_RunId
+        level        = $Level
+        stage        = $Stage
+        module       = $Module
+        action       = $Action
+        target       = $Target
+        message      = $Message
+        os_info      = $script:M1K3_MS_OsInfo
+        pkg_source   = $PkgSource
+        state_before = $StateBefore
+        state_after  = $StateAfter
+        duration_ms  = $DurationMs
+        exit_code    = $ExitCode
+        rollback_cmd = $effectiveRollback
+    }
+
+    $jsonLine = $entry | ConvertTo-Json -Compress -Depth 5
+    Add-Content -LiteralPath $script:M1K3_MS_JsonLog -Value $jsonLine -Encoding UTF8
+}
+
+function Invoke-M1K3TrackedAction {
+    [CmdletBinding()]
+    param(
+        [string]$Stage,
+        [string]$Module,
+        [string]$Action,
+        [string]$Target,
+        [string]$PkgSource,
+        [scriptblock]$Command,
+        [hashtable]$StateBefore,
+        [scriptblock]$StateAfterProbe,
+        [string]$RollbackCmd = ""
+    )
+
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    $exitCode = 0
+    $errMsg = "OK"
+
+    try {
+        & $Command
+        if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) {
+            $exitCode = $LASTEXITCODE
+            $errMsg = "Befehl beendet mit Exit-Code $exitCode"
+        }
+    }
+    catch {
+        $exitCode = 1
+        $errMsg = $_.Exception.Message
+    }
+
+    $sw.Stop()
+    $stateAfter = if ($StateAfterProbe) { & $StateAfterProbe } else { @{ installed = ($exitCode -eq 0); version = $null } }
+    $lvl = if ($exitCode -eq 0) { "SUCCESS" } else { "ERROR" }
+
+    Write-M1K3Log -Level $lvl -Stage $Stage -Module $Module -Action $Action -Target $Target `
+        -PkgSource $PkgSource -Message $errMsg -StateBefore $StateBefore -StateAfter $stateAfter `
+        -DurationMs ([int]$sw.ElapsedMilliseconds) -ExitCode $exitCode -RollbackCmd $RollbackCmd
+
+    return $exitCode
+}

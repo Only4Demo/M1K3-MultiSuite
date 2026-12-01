@@ -1,0 +1,26 @@
+# --- Private Konfigurationen & Secrets ---
+config/local.env
+config/*.local.json
+config/*.local.ps1
+config/*.local.sh
+**/ssh-home*
+**/*private*
+**/*secret*
+*.pem
+*.key
+
+# --- Laufzeit-Logs & Rollback-Daten ---
+logs/*.log
+logs/*.jsonl
+logs/backups/
+!logs/.gitkeep
+
+# --- OS- & Editor-Artefakte ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.bak
+*.tmp
