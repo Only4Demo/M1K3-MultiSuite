@@ -4,6 +4,7 @@ if command -v eza >/dev/null 2>&1; then
     alias ll='eza -lh --icons --group-directories-first --git'
     alias la='eza -lah --icons --group-directories-first --git'
     alias lt='eza --tree --level=2 --icons'
+    alias lta='eza --tree --level=2 -a --icons'
 fi
 
 if command -v bat >/dev/null 2>&1; then

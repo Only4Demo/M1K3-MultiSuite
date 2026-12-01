@@ -4,6 +4,7 @@ if (Get-Command eza -ErrorAction SilentlyContinue) {
     function ll { eza -lh --icons --group-directories-first --git @args }
     function la { eza -lah --icons --group-directories-first --git @args }
     function lt { eza --tree --level=2 --icons @args }
+    function lta { eza --tree --level=2 -a --icons @args }
 }
 
 if (Get-Command bat -ErrorAction SilentlyContinue) {

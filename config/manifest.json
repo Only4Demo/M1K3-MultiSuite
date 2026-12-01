@@ -59,9 +59,7 @@
       "apt": null,
       "dnf": null,
       "pacman": null
-    }
-  ],
-  "Nice4Have": [
+    },
     {
       "name": "eza",
       "cmd": "eza",
@@ -71,7 +69,9 @@
       "apt": "eza",
       "dnf": "eza",
       "pacman": "eza"
-    },
+    }
+  ],
+  "Nice4Have": [
     {
       "name": "bat",
       "cmd": "bat",
