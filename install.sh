@@ -219,6 +219,8 @@ PY
 )
     fi
 
+    test "$STAGE_LOWER" = "nice4have" && python3 "${M1K3_MS_ROOT}/core/linux-fallbacks.py" || true
+
     command -v fdfind >/dev/null 2>&1 && ! command -v fd >/dev/null 2>&1 && ln -sf "$(command -v fdfind)" "$HOME/.local/bin/fd"
     command -v batcat >/dev/null 2>&1 && ! command -v bat >/dev/null 2>&1 && ln -sf "$(command -v batcat)" "$HOME/.local/bin/bat"
 fi
