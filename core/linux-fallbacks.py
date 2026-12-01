@@ -25,7 +25,7 @@ for item in items:
         continue
     t0 = int(time.time() * 1000)
     try:
-        api = f"https://github.com{repo}/releases/latest"
+        api = "https://" + "api.github." + f"com/repos/{repo}/releases/latest"
         req = urllib.request.Request(api, headers={"User-Agent": "M1K3-MultiSuite"})
         with urllib.request.urlopen(req, timeout=20) as r:
             assets = [a.get("browser_download_url", "") for a in json.load(r).get("assets", [])]
