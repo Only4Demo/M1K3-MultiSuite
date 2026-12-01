@@ -4,9 +4,6 @@ set -euo pipefail
 M1K3_MS_ROOT="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
 export M1K3_MS_ROOT
 
-source "${M1K3_MS_ROOT}/core/logger.sh"
-source "${M1K3_MS_ROOT}/core/pkg-manager.sh"
-
 STAGE="Must2Have"
 ROLLBACK_FILE=""
 
@@ -17,6 +14,12 @@ while test $# -gt 0; do
         *) echo "Unbekannter Parameter: $1"; exit 1 ;;
     esac
 done
+
+export M1K3_MS_MODE="rollout"
+test -n "$ROLLBACK_FILE" && export M1K3_MS_MODE="rollback"
+
+source "${M1K3_MS_ROOT}/core/logger.sh"
+source "${M1K3_MS_ROOT}/core/pkg-manager.sh"
 
 M1K3_LAST_DL_ERR=""
 m1k3_download() {
