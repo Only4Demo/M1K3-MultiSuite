@@ -45,3 +45,20 @@ m1k3-doctor() {
         fi
     done
 }
+
+upall() {
+    echo "=== M1K3-MultiSuite: System- & Tool-Update (upall) ==="
+    if command -v port >/dev/null 2>&1; then
+        sudo port selfupdate && sudo port upgrade outdated
+    elif command -v brew >/dev/null 2>&1; then
+        brew update && brew upgrade
+    elif command -v apt-get >/dev/null 2>&1; then
+        sudo apt-get update && sudo apt-get upgrade -y && sudo apt-get autoremove -y
+    elif command -v dnf >/dev/null 2>&1; then
+        sudo dnf upgrade -y
+    elif command -v pacman >/dev/null 2>&1; then
+        sudo pacman -Syu --noconfirm
+    fi
+    command -v tldr >/dev/null 2>&1 && tldr --update >/dev/null 2>&1 || true
+    m1k3-update
+}

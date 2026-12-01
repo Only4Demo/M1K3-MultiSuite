@@ -43,3 +43,12 @@ function m1k3-doctor {
         }
     }
 }
+
+function upall {
+    Write-Host "=== M1K3-MultiSuite: System- & Tool-Update (upall) ===" -ForegroundColor Cyan
+    if (Get-Command winget -ErrorAction SilentlyContinue) {
+        winget upgrade --all --include-unknown --accept-package-agreements --accept-source-agreements
+    }
+    if (Get-Command tldr -ErrorAction SilentlyContinue) { tldr --update }
+    m1k3-update
+}
