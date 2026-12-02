@@ -17,7 +17,7 @@ Modulare Cross-Platform-Suite (**macOS, Linux, Windows**) zur standardisierten E
 
 ## Ausbaustufen (`config/manifest.json`)
 * **Stufe 1 – `Must2Have`:** PowerShell 7 *(Windows)*, Oh My Posh + Theme + CaskaydiaCove Nerd Font Mono, Vorschlags-History (`PSReadLine` / `zsh-autosuggestions` / `ble.sh`), `eza` (inkl. `lt` & `lta`), `btop`, `fastfetch`, `Google Chrome`.
-* **Stufe 2 – `Nice4Have`:** `bat`, `rg`, `fd`, `zoxide`, `fzf`, `yazi`, `mc`, `lazygit`, `delta`, `jq`, `yq`, `tldr`, `trip`, `doggo`, `xh`, `gping`, `gsudo` *(Windows)* sowie automatische GitHub-Release-Fallbacks (`core/linux-fallbacks.py`) für Linux (`x86_64` & `aarch64`).
+* **Stufe 2 – `Nice4Have`:** `bat`, `rg`, `fd`, `zoxide`, `fzf`, `yazi`, `mc`, `lazygit`, `delta`, `jq`, `yq`, `tldr`, `trip`, `doggo`, `xh`, `gping`, `webmin`, `gsudo` *(Windows)* sowie automatische GitHub-Release-Fallbacks (`core/linux-fallbacks.py`) für Linux (`x86_64` & `aarch64`).
 * **Stufe 3 – `AddonApps`:** Optionale Desktop- & GUI-Apps (`vscode`, `ghostty`, `iterm2`, `vlc`, `docker-desktop`, `wireshark`, `bitwarden`, `obsidian`, `signal`) via `--stage AddonApps` / `-Stage AddonApps`.
 
 ## Schnellstart

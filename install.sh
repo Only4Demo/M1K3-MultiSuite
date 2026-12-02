@@ -211,4 +211,18 @@ elif test "$(uname -s)" = "Darwin" && command -v osascript >/dev/null 2>&1; then
 fi
 
 if [ "$(uname -s)" = "Linux" ] && [ "$STAGE_LOWER" = "nice4have" ]; then python3 "$M1K3_MS_ROOT/core/linux-fallbacks.py" || true; fi
+if test "$(uname -s)" = "Linux" && test "$STAGE_LOWER" = "nice4have" || test "$STAGE_LOWER" = "addonapps"; then
+    if test "$PM" = "apt" && ! dpkg -s webmin >/dev/null 2>&1; then
+        start_ms="$(m1k3_now_ms)"
+        wm_script="/tmp/webmin-setup-repo.sh"
+        if m1k3_download "https://://githubusercontent.com/webmin/webmin/master/webmin-setup-repo.sh" "$wm_script" && sudo sh "$wm_script" -f >/dev/null 2>&1 && sudo apt-get install -y --install-recommends webmin >/dev/null 2>&1; then
+            end_ms="$(m1k3_now_ms)"
+            m1k3_log "SUCCESS" "Nice4Have" "webmin" "INSTALL" "webmin" "webmin-repo" "Webmin installiert (Port 10000)" "false" "null" "" "true" "latest" "/etc/webmin" "$((end_ms - start_ms))" 0 "sudo apt-get remove -y webmin"
+        else
+            m1k3_log "ERROR" "Nice4Have" "webmin" "INSTALL" "webmin" "webmin-repo" "Webmin-Installation fehlgeschlagen" "false" "null" "" "false" "null" "" 0 1 ""
+        fi
+        rm -f "$wm_script"
+    fi
+fi
+
 m1k3_log "SUCCESS" "$STAGE" "installer" "FINISH" "M1K3-MultiSuite" "$PM" "Deployment abgeschlossen. Log: $M1K3_MS_JSON_LOG"

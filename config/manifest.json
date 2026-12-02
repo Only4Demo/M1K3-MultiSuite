@@ -251,6 +251,16 @@
       "apt": null,
       "dnf": null,
       "pacman": null
+    },
+    {
+      "name": "webmin",
+      "cmd": null,
+      "winget": null,
+      "port": "webmin",
+      "brew": null,
+      "apt": null,
+      "dnf": "webmin",
+      "pacman": null
     }
   ],
   "LinuxReleaseFallbacks": [
