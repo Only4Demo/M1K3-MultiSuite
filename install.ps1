@@ -88,7 +88,7 @@ if ($wtSettings) {
         if (-not $wtJson.profiles.defaults.font) { $wtJson.profiles.defaults | Add-Member -NotePropertyName "font" -NotePropertyValue ([PSCustomObject]@{}) -Force }
         $wtJson.profiles.defaults.font | Add-Member -NotePropertyName "face" -NotePropertyValue "CaskaydiaCove Nerd Font Mono" -Force
         foreach ($p in $wtJson.profiles.list) {
-            if ($p.source -match "PowershellCore") {
+            if ($p.source -match "PowershellCore" -or $p.name -eq "PowerShell") {
                 $p | Add-Member -NotePropertyName "commandline" -NotePropertyValue "pwsh.exe -NoLogo" -Force
             } elseif ($p.commandline -match "pwsh|powershell" -and $p.commandline -notmatch "-NoLogo") {
                 $p.commandline = "$($p.commandline) -NoLogo"
