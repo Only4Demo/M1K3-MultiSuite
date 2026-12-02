@@ -178,7 +178,7 @@ if ($Stage -in @("Nice4Have", "Nice2Have", "AddonApps", "all")) {
                 $tDir = Join-Path $env:APPDATA "trippy"
                 New-Item -ItemType Directory -Path $tDir -Force | Out-Null
                 $mmdb = Join-Path $tDir "GeoLite2-City.mmdb"
-                $u = "https://" + "://github.com"
+                $u = "https" + "://://github.com"
                 Invoke-WebRequest -Uri $u -OutFile $mmdb -UseBasicParsing
                 $toml = Join-Path $tDir "trippy.toml"
                 if (-not (Test-Path -LiteralPath $toml)) {
