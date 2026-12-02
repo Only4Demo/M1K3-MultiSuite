@@ -60,7 +60,14 @@ function .... { Set-Location ..\..\.. }
 Set-Alias -Name c -Value Clear-Host -Option AllScope -ErrorAction SilentlyContinue
 if (Get-Command doggo -ErrorAction SilentlyContinue) { Set-Alias -Name dig -Value doggo -Option AllScope }
 if (Get-Command xh -ErrorAction SilentlyContinue) { Set-Alias -Name http -Value xh -Option AllScope }
-if (Get-Command trip -ErrorAction SilentlyContinue) { Set-Alias -Name trippy -Value trip -Option AllScope }
+if (Get-Command trip -ErrorAction SilentlyContinue) {
+    Remove-Item Alias:trippy -Force -ErrorAction SilentlyContinue
+    function trippy {
+        trip @args
+        [Console]::Write("`e[?1049l")
+        Clear-Host
+    }
+}
 
 function reload {
     $env:M1K3_MS_AUTOSTARTED = $null
