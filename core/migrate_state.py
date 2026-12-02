@@ -57,7 +57,8 @@ for d in search_dirs:
         continue
     for p in glob.glob(os.path.join(d, "*.txt")):
         base = os.path.basename(p)
-        if host.lower() in base.lower() or d == log_dir:
+        base_host = re.sub(r'(-?lan|-\d+)$', '', host.lower())
+        if host.lower() in base.lower() or (len(base_host) >= 6 and base_host in base.lower()) or d != legacy_env:
             txt_files.append(p)
 
 # Nach Zeitstempel im Dateinamen sortieren (YYYY-MM-DD_HH-MM-SS)
