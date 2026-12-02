@@ -47,10 +47,14 @@ m1k3_install_pkg() {
         brew tap jandedobbeleer/oh-my-posh >/dev/null 2>&1 || true
         brew trust --formula jandedobbeleer/oh-my-posh/oh-my-posh >/dev/null 2>&1 || true
     fi
+    if test "$pm" = "brew" && test "$name" = "wireshark"; then
+        brew list wireshark-app >/dev/null 2>&1 || brew install wireshark-app >/dev/null 2>&1 || true
+        brew list --cask wireshark-chmodbpf >/dev/null 2>&1 || brew install --cask wireshark-chmodbpf >/dev/null 2>&1 || true
+    fi
     local install_cmd="" rollback_cmd=""
     case "$pm" in
         port)   install_cmd="sudo port -N install $pkg_id"; rollback_cmd="sudo port uninstall $pkg_id" ;;
-        brew)   install_cmd="brew install $pkg_id"; rollback_cmd="brew uninstall $pkg_id" ;;
+        brew)   install_cmd="brew install $pkg_id"; rollback_cmd="brew uninstall $pkg_id"; test "$name" = "wireshark" && rollback_cmd="brew uninstall --cask wireshark-chmodbpf; brew uninstall wireshark-app $pkg_id" ;;
         apt)    install_cmd="sudo apt-get install -y $pkg_id"; rollback_cmd="sudo apt-get remove -y $pkg_id" ;;
         dnf)    install_cmd="sudo dnf install -y $pkg_id"; rollback_cmd="sudo dnf remove -y $pkg_id" ;;
         pacman) install_cmd="sudo pacman -S --noconfirm $pkg_id"; rollback_cmd="sudo pacman -R --noconfirm $pkg_id" ;;
