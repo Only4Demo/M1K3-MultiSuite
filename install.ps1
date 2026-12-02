@@ -1,3 +1,8 @@
+function Get-M1K3Prop($obj, [string]$prop) {
+    Set-StrictMode -Off
+    if ($null -eq $obj) { return $null }
+    return $obj.$prop
+}
 ﻿[CmdletBinding()]
 param(
     [ValidateSet("Must2Have", "Nice4Have")]
@@ -88,8 +93,8 @@ if ($wtSettings) {
         if (-not $wtJson.profiles.defaults.font) { $wtJson.profiles.defaults | Add-Member -NotePropertyName "font" -NotePropertyValue ([PSCustomObject]@{}) -Force }
         $wtJson.profiles.defaults.font | Add-Member -NotePropertyName "face" -NotePropertyValue "CaskaydiaCove Nerd Font Mono" -Force
         foreach ($p in $wtJson.profiles.list) {
-            if ($p.PSObject.Properties.Match("name").Value -match "PowerShell" -or $p.PSObject.Properties.Match("source").Value -match "Powershell" -or $p.PSObject.Properties.Match("commandline").Value -match "pwsh|powershell") {
-                $exe = if ($p.PSObject.Properties.Match("source").Value -match "PowershellCore" -or $p.PSObject.Properties.Match("name").Value -eq "PowerShell") { "pwsh.exe" } else { "powershell.exe" }
+            if ((Get-M1K3Prop $p "name") -match "PowerShell" -or (Get-M1K3Prop $p "source") -match "Powershell" -or (Get-M1K3Prop $p "commandline") -match "pwsh|powershell") {
+                $exe = if ((Get-M1K3Prop $p "source") -match "PowershellCore" -or (Get-M1K3Prop $p "name") -eq "PowerShell") { "pwsh.exe" } else { "powershell.exe" }
                 $p | Add-Member -NotePropertyName "commandline" -NotePropertyValue "$exe -NoLogo" -Force
             }
         }
