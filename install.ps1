@@ -52,23 +52,31 @@ if (-not $fontCheck) {
         -StateAfterProbe { return @{ installed = $true; version = "NerdFont"; config_path = "Windows Fonts" } } | Out-Null
 }
 
-$profileDir = Split-Path -Parent $PROFILE
-if (-not (Test-Path -LiteralPath $profileDir)) { New-Item -ItemType Directory -Path $profileDir -Force | Out-Null }
-if (-not (Test-Path -LiteralPath $PROFILE)) { New-Item -ItemType File -Path $PROFILE -Force | Out-Null }
+$docsDir = [Environment]::GetFolderPath("MyDocuments")
+$allProfiles = @(
+    $PROFILE,
+    (Join-Path $docsDir "WindowsPowerShell\Microsoft.PowerShell_profile.ps1"),
+    (Join-Path $docsDir "PowerShell\Microsoft.PowerShell_profile.ps1")
+) | Select-Object -Unique
 
-$profileContent = Get-Content -LiteralPath $PROFILE -Raw -ErrorAction SilentlyContinue
-if ($profileContent -notmatch "M1K3-MultiSuite") {
-    $bak = Backup-M1K3Target -Path $PROFILE
-    $hook = @"
+foreach ($targetProf in $allProfiles) {
+    $pDir = Split-Path -Parent $targetProf
+    if (-not (Test-Path -LiteralPath $pDir)) { New-Item -ItemType Directory -Path $pDir -Force | Out-Null }
+    if (-not (Test-Path -LiteralPath $targetProf)) { New-Item -ItemType File -Path $targetProf -Force | Out-Null }
+    $pContent = Get-Content -LiteralPath $targetProf -Raw -ErrorAction SilentlyContinue
+    if ($pContent -notmatch "M1K3-MultiSuite") {
+        $bak = Backup-M1K3Target -Path $targetProf
+        $hook = @"
 
 # >>> M1K3-MultiSuite >>>
 `$env:M1K3_MS_ROOT = "$PSScriptRoot"
 . "`$env:M1K3_MS_ROOT\profiles\load-all.ps1"
 # <<< M1K3-MultiSuite <<<
 "@
-    Add-Content -LiteralPath $PROFILE -Value $hook -Encoding UTF8
-    Write-M1K3Log -Level "SUCCESS" -Stage $Stage -Module "profile-hook" -Action "LINK" -Target $PROFILE -PkgSource "file" `
-        -Message "4-Bausteine-Profil verknuepft" -StateBefore @{ installed = $false; config_backup = $bak } -StateAfter @{ installed = $true; config_path = $PROFILE }
+        Add-Content -LiteralPath $targetProf -Value $hook -Encoding UTF8
+        Write-M1K3Log -Level "SUCCESS" -Stage $Stage -Module "profile-hook" -Action "LINK" -Target $targetProf -PkgSource "file" `
+            -Message "5-Bausteine-Profil verknuepft" -StateBefore @{ installed = $false; config_backup = $bak } -StateAfter @{ installed = $true; config_path = $targetProf }
+    }
 }
 
 $wtSettings = Get-ChildItem -Path "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal*\LocalState\settings.json" -ErrorAction SilentlyContinue | Select-Object -First 1
