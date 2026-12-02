@@ -42,6 +42,7 @@ tui-custom-columns = "holsravbwdt"
 geoip-mmdb-file = "{mmdb_toml_val}"
 
 [dns]
+dns-resolve-method = "resolv"
 dns-lookup-as-info = true
 '''
     with open(toml_path, "w", encoding="utf-8") as f:
