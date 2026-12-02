@@ -180,3 +180,77 @@ function Invoke-M1K3TrackedAction {
     return $exitCode
 }
 
+
+
+function Invoke-M1K3MigrateState {
+    $state = if (Test-Path -LiteralPath $script:M1K3_MS_StateFile) {
+        Get-Content -LiteralPath $script:M1K3_MS_StateFile -Raw | ConvertFrom-Json
+    } else {
+        [PSCustomObject]@{ host = $script:M1K3_MS_Host; updated_at = ""; installed_items = @() }
+    }
+    $active = @{}
+    foreach ($it in @($state.installed_items)) { if ($it.id) { $active[$it.id] = $it } }
+
+    # 1. Alte Desktop\_Logs\*.txt auswerten
+    $legacyDirs = @(
+        (Join-Path $env:USERPROFILE "Desktop\_Logs"),
+        $script:M1K3_MS_LogDir
+    )
+    if ($env:M1K3_LEGACY_LOG_DIR -and (Test-Path -LiteralPath $env:M1K3_LEGACY_LOG_DIR)) {
+        $legacyDirs += $env:M1K3_LEGACY_LOG_DIR
+    }
+    $txtFiles = foreach ($d in $legacyDirs) {
+        if (Test-Path -LiteralPath $d) {
+            Get-ChildItem -Path $d -Filter "*.txt" -ErrorAction SilentlyContinue | Where-Object { $_.Name -match $script:M1K3_MS_Host }
+        }
+    }
+    foreach ($tf in ($txtFiles | Sort-Object Name)) {
+        $isRemove = $tf.Name -match "Remove|Rollback"
+        foreach ($rawLine in (Get-Content -LiteralPath $tf.FullName -ErrorAction SilentlyContinue)) {
+            $line = $rawLine -replace '\x1b\[[0-9;]*m', ''
+            if ($isRemove) {
+                if ($line -match 'Deinstalliere\s+([A-Za-z0-9._-]+)') {
+                    $pkg = $Matches[1].TrimEnd('.')
+                    $active.Remove($pkg)
+                }
+            } else {
+                if ($line -match 'Installiere\s+[^()]+\(([A-Za-z0-9._-]+)\)') {
+                    $pkg = $Matches[1]
+                    if (-not $active.ContainsKey($pkg)) {
+                        $active[$pkg] = [PSCustomObject]@{
+                            id           = $pkg
+                            stage        = "LegacyNAS"
+                            run_id       = $tf.Name
+                            installed_at = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ssK")
+                            target_path  = ""
+                            rollback_cmd = "winget uninstall --id $pkg --exact --silent"
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    # 2. Bisherige *_rollout.jsonl und *_rollback.jsonl konsolidieren
+    Get-ChildItem -Path $script:M1K3_MS_LogDir -Filter "*_rollout.jsonl" -ErrorAction SilentlyContinue | Sort-Object Name | ForEach-Object {
+        foreach ($line in (Get-Content -LiteralPath $_.FullName -ErrorAction SilentlyContinue)) {
+            try {
+                $ev = $line | ConvertFrom-Json
+                if ($ev.level -eq "SUCCESS" -and -not [string]::IsNullOrWhiteSpace($ev.rollback_cmd)) {
+                    $active[$ev.target] = [PSCustomObject]@{
+                        id           = $ev.target
+                        stage        = $ev.stage
+                        run_id       = $ev.run_id
+                        installed_at = $ev.timestamp
+                        target_path  = $ev.state_after.config_path
+                        rollback_cmd = $ev.rollback_cmd
+                    }
+                }
+            } catch {}
+        }
+    }
+
+    $state.updated_at = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ssK")
+    $state.installed_items = @($active.Values)
+    $state | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $script:M1K3_MS_StateFile -Encoding UTF8
+}

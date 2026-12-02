@@ -224,7 +224,6 @@
     {
       "name": "doggo",
       "cmd": "doggo",
-      "winget": "mr-karan.doggo",
       "port": "doggo",
       "brew": "doggo",
       "apt": null,
