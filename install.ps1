@@ -103,7 +103,7 @@ $stagesToRun = if ($Stage -in @("Nice4Have", "Nice2Have", "AddonApps", "all")) {
 
 foreach ($st in $stagesToRun) {
     foreach ($pkg in $manifest.$st) {
-        Install-M1K3Package -Stage $st -Name $pkg.name -Cmd $pkg.cmd -WingetId $pkg.winget
+        Install-M1K3Package -Stage $st -Name $pkg.name -Cmd (Get-M1K3Prop $pkg "cmd") -WingetId (Get-M1K3Prop $pkg "winget")
     }
 }
 
@@ -178,7 +178,7 @@ if ($Stage -in @("Nice4Have", "Nice2Have", "AddonApps", "all")) {
                 $tDir = Join-Path $env:APPDATA "trippy"
                 New-Item -ItemType Directory -Path $tDir -Force | Out-Null
                 $mmdb = Join-Path $tDir "GeoLite2-City.mmdb"
-                $u = "https:/" + "/://github.comP3TERX/GeoLite.mmdb/raw/download/GeoLite2-City.mmdb"
+                $u = "https://" + "://github.com"
                 Invoke-WebRequest -Uri $u -OutFile $mmdb -UseBasicParsing
                 $toml = Join-Path $tDir "trippy.toml"
                 if (-not (Test-Path -LiteralPath $toml)) {
@@ -203,7 +203,8 @@ dns-lookup-as-info = true
 Write-M1K3Log -Level "SUCCESS" -Stage $Stage -Module "installer" -Action "FINISH" -Target "M1K3-MultiSuite" -PkgSource "winget" `
     -Message "Deployment abgeschlossen. Log: $($script:M1K3_MS_JsonLog)"
 
-if ((Get-Content -LiteralPath $script:M1K3_MS_TxtLog -Raw -ErrorAction SilentlyContinue) -match "profile-hook|terminal-font") {
+$logToScan = if ($script:M1K3_MS_TextLog) { $script:M1K3_MS_TextLog } else { $script:M1K3_MS_JsonLog }
+if ($logToScan -and (Get-Content -LiteralPath $logToScan -Raw -ErrorAction SilentlyContinue) -match "profile-hook|terminal-font") {
     $esc = [char]27
     Write-Host "`n$esc[5;1;33m>>> WICHTIG: Bitte Windows Terminal komplett neu starten (bzw. 'reload' ausfuehren), damit Profil & Nerd-Font aktiv werden! <<<$esc[0m`n"
 }

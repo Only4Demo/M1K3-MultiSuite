@@ -189,7 +189,7 @@ function Invoke-M1K3MigrateState {
         [PSCustomObject]@{ host = $script:M1K3_MS_Host; updated_at = ""; installed_items = @() }
     }
     $active = @{}
-    foreach ($it in @($state.installed_items)) { if ($it.id) { $active[$it.id] = $it } }
+    foreach ($it in @($state.installed_items)) { if ($it.id -and -not ($it.stage -eq "LegacyNAS" -and $it.id -notmatch "\.")) { $active[$it.id] = $it } }
 
     # 1. Alte Desktop\_Logs\*.txt auswerten
     $legacyDirs = @(
@@ -214,7 +214,7 @@ function Invoke-M1K3MigrateState {
                     $active.Remove($pkg)
                 }
             } else {
-                if ($line -match 'Installiere\s+[^()]+\(([A-Za-z0-9._-]+)\)') {
+                if ($line -match 'Installiere\s+[^()]+\(([A-Za-z0-9_-]+\.[A-Za-z0-9._-]+)\)') {
                     $pkg = $Matches[1]
                     if (-not $active.ContainsKey($pkg)) {
                         $active[$pkg] = [PSCustomObject]@{
