@@ -215,7 +215,7 @@ if test "$(uname -s)" = "Linux" && test "$STAGE_LOWER" = "nice4have" || test "$S
     if test "$PM" = "apt" && ! dpkg -s webmin >/dev/null 2>&1; then
         start_ms="$(m1k3_now_ms)"
         wm_script="/tmp/webmin-setup-repo.sh"
-        if m1k3_download "https://://githubusercontent.com/webmin/webmin/master/webmin-setup-repo.sh" "$wm_script" && sudo sh "$wm_script" -f >/dev/null 2>&1 && sudo apt-get install -y --install-recommends webmin >/dev/null 2>&1; then
+        if m1k3_download "https://raw.githubusercontent.com/webmin/webmin/master/webmin-setup-repo.sh" "$wm_script" && sudo sh "$wm_script" --force >/dev/null 2>&1 && sudo apt-get install -y --install-recommends webmin >/dev/null 2>&1; then
             end_ms="$(m1k3_now_ms)"
             m1k3_log "SUCCESS" "Nice4Have" "webmin" "INSTALL" "webmin" "webmin-repo" "Webmin installiert (Port 10000)" "false" "null" "" "true" "latest" "/etc/webmin" "$((end_ms - start_ms))" 0 "sudo apt-get remove -y webmin"
         else
