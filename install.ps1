@@ -168,7 +168,7 @@ if ($wtSettings) {
     }
 }
 
-if ($Stage -in @("Nice4Have", "AddonApps")) {
+if ($Stage -in @("Nice4Have", "Nice2Have", "AddonApps", "all")) {
     $trippyMmdb = Join-Path $env:APPDATA "trippy\GeoLite2-City.mmdb"
     if (-not (Test-Path -LiteralPath $trippyMmdb)) {
         Invoke-M1K3TrackedAction -Stage "Nice4Have" -Module "trippy-geodb" -Action "INSTALL" -Target "trippy-geodb" -PkgSource "db-ip" `
