@@ -72,7 +72,7 @@ alias c="clear"
 alias hosts="sudo nano /etc/hosts"
 command -v doggo >/dev/null 2>&1 && alias dig="doggo"
 command -v xh >/dev/null 2>&1 && alias http="xh"
-command -v trip >/dev/null 2>&1 && alias trippy="trip"
+if command -v trip >/dev/null 2>&1; then [[ "$(uname -s)" == "Darwin" ]] && alias trippy="sudo trip" || alias trippy="trip"; fi
 command -v jq >/dev/null 2>&1 && alias json="jq ."
 command -v yq >/dev/null 2>&1 && alias yaml="yq ."
 

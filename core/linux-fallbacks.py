@@ -55,6 +55,8 @@ for item in items:
             dest = os.path.join(bin_dir, cmd)
             shutil.copy2(found, dest)
             os.chmod(dest, 0o755)
+        if bin_name == "trip":
+            subprocess.run(["sudo", "setcap", "cap_net_raw+p", dest], stderr=subprocess.DEVNULL)
             dur = int(time.time() * 1000) - t0
             log_event("SUCCESS", "INSTALL", name, repo, f"Installiert nach {dest}", "false", "true", dest, dur, 0, f"rm -f {dest}")
     except Exception as e:
