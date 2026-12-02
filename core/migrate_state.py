@@ -7,6 +7,15 @@ log_dir = os.path.join(root, "logs")
 state_file = os.path.join(log_dir, f"{host}_state.json")
 ansi_re = re.compile(r'\x1b\[[0-9;]*m')
 
+IGNORE_TOKENS = {
+    "homebrew", "webmin", "trippy", "wireshark", "caskaydiacove", "alle",
+    "zentrale", "theme", "oh", "mosh/ssh", "macos", "x86_64-apple-darwin",
+    "arm64-apple-darwin", "ressourcenmonitor", "prozessmonitor", "systeminfos",
+    "prompt", "textsuche", "dateifinder", "terminal-dateimanager",
+    "universal-entpacker", "netzwerkanalyse", "dropdown-vorschlaege",
+    "speedtest", "git", "7-zip"
+}
+
 def detect_default_rollback(pkg):
     sys_name = platform.system().lower()
     if sys_name == "darwin":
@@ -36,7 +45,6 @@ def save_state(data):
     with open(state_file, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
 
-# Suche in logs/, Desktop/_Logs, Schreibtisch/_Logs und optionalem M1K3_LEGACY_LOG_DIR
 home = os.path.expanduser("~")
 search_dirs = [
     log_dir,
@@ -47,21 +55,22 @@ legacy_env = os.environ.get("M1K3_LEGACY_LOG_DIR", "")
 if legacy_env and os.path.isdir(legacy_env):
     search_dirs.append(legacy_env)
 
-st = load_state()
-active = {x["id"]: x for x in st.get("installed_items", [])}
+# Eigener Hostname ohne optionales -LAN / -2 Suffix fuer striktes Matching
+base_host = re.sub(r'(-?lan|-\d+)$', '', host.lower())
 
-# Alle TXT-Logs fuer diesen Host chronologisch sammeln
+st = load_state()
+# Bereinige evtl. zuvor falsch migrierte LegacyNAS-Eintraege vor dem Neuaufbau
+active = {x["id"]: x for x in st.get("installed_items", []) if x.get("stage") != "LegacyNAS"}
+
 txt_files = []
 for d in search_dirs:
     if not os.path.isdir(d):
         continue
     for p in glob.glob(os.path.join(d, "*.txt")):
-        base = os.path.basename(p)
-        base_host = re.sub(r'(-?lan|-\d+)$', '', host.lower())
-        if host.lower() in base.lower() or (len(base_host) >= 6 and base_host in base.lower()) or d != legacy_env:
+        base = os.path.basename(p).lower()
+        if host.lower() in base or (len(base_host) >= 6 and base_host in base):
             txt_files.append(p)
 
-# Nach Zeitstempel im Dateinamen sortieren (YYYY-MM-DD_HH-MM-SS)
 txt_files.sort(key=lambda p: os.path.basename(p))
 
 for txt_path in txt_files:
@@ -75,12 +84,10 @@ for txt_path in txt_files:
                     continue
 
                 if is_remove:
-                    # Windows Remove-Log: [UNINSTALL (User)] Deinstalliere JanDeDobbeleer.OhMyPosh...
                     m_win = re.search(r'Deinstalliere\s+([A-Za-z0-9._-]+)', line)
                     if m_win:
                         pkg = m_win.group(1).rstrip(".")
                         active.pop(pkg, None)
-                        # Auch Kurzname (z.B. OhMyPosh / eza) bereinigen
                         short = pkg.split(".")[-1].lower()
                         for k in list(active.keys()):
                             if k.lower() == short:
@@ -91,18 +98,20 @@ for txt_path in txt_files:
                 else:
                     # 1) APT-Paket 'btop' / Brew-Formel 'btop'
                     m_pkg = re.search(r"(?:APT-Paket|Brew-Formel)\s+'([^']+)'", line)
-                    # 2) Installiere Git (git)...
-                    m_par = re.search(r"Installiere\s+[^(]+\(([a-zA-Z0-9._-]+)\)", line)
-                    # 3) [INFO] fastfetch ist bereits installiert / [OK] zsh-autocomplete installiert
-                    m_bin = re.search(r"\[(?:INFO|OK)\]\s+([a-zA-Z0-9._-]+)\s+(?:ist bereits installiert|erfolgreich installiert|installiert)", line)
+                    # 2) Installiere Beschreibung (paketname)... -> Gruppe in Klammern!
+                    m_par = re.search(r"Installiere\s+[^()]+\(([a-z0-9._-]+)\)", line)
+                    # 3) [INFO] paketname ist bereits installiert / [OK] paketname installiert
+                    m_bin = re.search(r"\[(?:INFO|OK)\]\s+([a-z0-9._-]+)\s+(?:ist bereits installiert|erfolgreich installiert|installiert)", line)
 
                     pkg = None
-                    if m_pkg: pkg = m_pkg.group(1)
-                    elif m_par: pkg = m_par.group(1)
-                    elif m_bin and m_bin.group(1).lower() not in ("homebrew", "webmin", "trippy", "wireshark", "caskaydiacove", "alle", "zentrale", "theme", "oh", "mosh/ssh", "macos"):
+                    if m_pkg:
+                        pkg = m_pkg.group(1)
+                    elif m_par:
+                        pkg = m_par.group(1)
+                    elif m_bin:
                         pkg = m_bin.group(1)
 
-                    if pkg and pkg not in active:
+                    if pkg and pkg.lower() not in IGNORE_TOKENS and pkg not in active:
                         rb_cmd = detect_default_rollback(pkg)
                         if rb_cmd:
                             active[pkg] = {
@@ -116,7 +125,6 @@ for txt_path in txt_files:
     except Exception:
         pass
 
-# Bisherige JSONL-Logs (*_rollout.jsonl & *_rollback.jsonl) mergen
 for jl_path in sorted(glob.glob(os.path.join(log_dir, f"{host}*_rollout.jsonl"))):
     try:
         with open(jl_path, encoding="utf-8") as f:
