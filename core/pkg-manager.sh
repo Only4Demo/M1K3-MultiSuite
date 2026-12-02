@@ -27,6 +27,14 @@ m1k3_install_pkg() {
         m1k3_log "INFO" "$stage" "pkg-manager" "CHECK" "$name" "$pm" "Bereits installiert" "true" "$ver" "" "true" "$ver" "$(command -v "$cmd")" 0 0 ""
         return 0
     fi
+    if test "$pm" = "brew" && test "$pkg_id" = "--cask google-chrome" && test -d "/Applications/Google Chrome.app"; then
+        m1k3_log "INFO" "$stage" "pkg-manager" "CHECK" "$name" "$pm" "Bereits installiert (/Applications/Google Chrome.app)"
+        return 0
+    fi
+    if test "$pm" = "brew" && test "$name" = "oh-my-posh"; then
+        brew tap jandedobbeleer/oh-my-posh >/dev/null 2>&1 || true
+        brew trust --formula jandedobbeleer/oh-my-posh/oh-my-posh >/dev/null 2>&1 || true
+    fi
     local install_cmd="" rollback_cmd=""
     case "$pm" in
         port)   install_cmd="sudo port -N install $pkg_id"; rollback_cmd="sudo port uninstall $pkg_id" ;;
