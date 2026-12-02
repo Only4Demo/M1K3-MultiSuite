@@ -68,7 +68,11 @@ fi
 
 STAGES_TO_RUN=("Must2Have")
 STAGE_LOWER="$(echo "$STAGE" | tr '[:upper:]' '[:lower:]')"
-test "$STAGE_LOWER" = "nice4have" && STAGES_TO_RUN+=("Nice4Have")
+if test "$STAGE_LOWER" = "nice4have"; then
+    STAGES_TO_RUN+=("Nice4Have")
+elif test "$STAGE_LOWER" = "addonapps"; then
+    STAGES_TO_RUN+=("Nice4Have" "AddonApps")
+fi
 
 for st in "${STAGES_TO_RUN[@]}"; do
     while IFS=$'\t' read -r name cmd pkg_id; do

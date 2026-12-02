@@ -296,5 +296,67 @@
       "x86_64": "x86_64-unknown-linux-musl.tar.gz",
       "aarch64": "aarch64-unknown-linux-musl.tar.gz"
     }
+  ],
+  "AddonApps": [
+    {
+      "name": "vscode",
+      "cmd": "code",
+      "winget": "Microsoft.VisualStudioCode",
+      "port": null,
+      "brew": "visual-studio-code",
+      "apt": null,
+      "dnf": null,
+      "pacman": "code"
+    },
+    {
+      "name": "ghostty",
+      "cmd": "ghostty",
+      "winget": null,
+      "port": null,
+      "brew": "ghostty",
+      "apt": null,
+      "dnf": null,
+      "pacman": "ghostty"
+    },
+    {
+      "name": "iterm2",
+      "cmd": null,
+      "winget": null,
+      "port": "iTerm2",
+      "brew": "iterm2",
+      "apt": null,
+      "dnf": null,
+      "pacman": null
+    },
+    {
+      "name": "vlc",
+      "cmd": "vlc",
+      "winget": "VideoLAN.VLC",
+      "port": "VLC",
+      "brew": "vlc",
+      "apt": "vlc",
+      "dnf": "vlc",
+      "pacman": "vlc"
+    },
+    {
+      "name": "docker-desktop",
+      "cmd": "docker",
+      "winget": "Docker.DockerDesktop",
+      "port": "docker",
+      "brew": "docker",
+      "apt": "docker.io",
+      "dnf": "docker",
+      "pacman": "docker"
+    },
+    {
+      "name": "wireshark",
+      "cmd": "wireshark",
+      "winget": "WiresharkFoundation.Wireshark",
+      "port": "wireshark",
+      "brew": "wireshark",
+      "apt": "wireshark",
+      "dnf": "wireshark",
+      "pacman": "wireshark"
+    }
   ]
 }
