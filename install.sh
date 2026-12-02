@@ -86,7 +86,7 @@ STAGES_TO_RUN=("Must2Have")
 STAGE_LOWER="$(echo "$STAGE" | tr '[:upper:]' '[:lower:]')"
 if test "$STAGE_LOWER" = "nice4have" -o "$STAGE_LOWER" = "nice2have"; then
     STAGES_TO_RUN+=("Nice4Have")
-elif test "$STAGE_LOWER" = "addonapps"; then
+elif test "$STAGE_LOWER" = "addonapps" -o "$STAGE_LOWER" = "all"; then
     STAGES_TO_RUN+=("Nice4Have" "AddonApps")
 fi
 
