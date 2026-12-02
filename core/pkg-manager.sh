@@ -27,9 +27,21 @@ m1k3_install_pkg() {
         m1k3_log "INFO" "$stage" "pkg-manager" "CHECK" "$name" "$pm" "Bereits installiert" "true" "$ver" "" "true" "$ver" "$(command -v "$cmd")" 0 0 ""
         return 0
     fi
-    if test "$pm" = "brew" && test "$pkg_id" = "--cask google-chrome" && test -d "/Applications/Google Chrome.app"; then
-        m1k3_log "INFO" "$stage" "pkg-manager" "CHECK" "$name" "$pm" "Bereits installiert (/Applications/Google Chrome.app)"
-        return 0
+    if test "$pm" = "brew"; then
+        local app_bundle=""
+        case "$name" in
+            google-chrome) app_bundle="/Applications/Google Chrome.app" ;;
+            vlc)           app_bundle="/Applications/VLC.app" ;;
+            wireshark)     app_bundle="/Applications/Wireshark.app" ;;
+            kitty)         app_bundle="/Applications/kitty.app" ;;
+            ghostty)       app_bundle="/Applications/Ghostty.app" ;;
+            iterm2)        app_bundle="/Applications/iTerm.app" ;;
+            vscode)        app_bundle="/Applications/Visual Studio Code.app" ;;
+        esac
+        if test -n "$app_bundle" && test -d "$app_bundle"; then
+            m1k3_log "INFO" "$stage" "pkg-manager" "CHECK" "$name" "$pm" "Bereits installiert ($app_bundle)"
+            return 0
+        fi
     fi
     if test "$pm" = "brew" && test "$name" = "oh-my-posh"; then
         brew tap jandedobbeleer/oh-my-posh >/dev/null 2>&1 || true
