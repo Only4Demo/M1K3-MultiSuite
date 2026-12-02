@@ -263,7 +263,6 @@
     {
       "name": "webmin",
       "cmd": null,
-      "winget": null,
       "apt": null,
       "dnf": "webmin",
       "pacman": null

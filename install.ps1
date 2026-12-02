@@ -103,6 +103,7 @@ $stagesToRun = if ($Stage -in @("AddonApps", "all")) { @("Must2Have", "Nice4Have
 
 foreach ($st in $stagesToRun) {
     foreach ($pkg in $manifest.$st) {
+        if ($pkg.name -eq "webmin") { continue }
         Install-M1K3Package -Stage $st -Name $pkg.name -Cmd (Get-M1K3Prop $pkg "cmd") -WingetId (Get-M1K3Prop $pkg "winget")
     }
 }
