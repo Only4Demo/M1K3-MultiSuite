@@ -125,7 +125,7 @@ for txt_path in txt_files:
     except Exception:
         pass
 
-for jl_path in sorted(glob.glob(os.path.join(log_dir, f"{host}*_rollout.jsonl"))):
+for jl_path in sorted([p for p in glob.glob(os.path.join(log_dir, "*_rollout.jsonl")) if host.lower() in os.path.basename(p).lower()]):
     try:
         with open(jl_path, encoding="utf-8") as f:
             for line in f:
@@ -136,14 +136,14 @@ for jl_path in sorted(glob.glob(os.path.join(log_dir, f"{host}*_rollout.jsonl"))
                         "id": tid,
                         "stage": ev.get("stage", "Must2Have"),
                         "run_id": ev.get("run_id", "migrated-jsonl"),
-                        "installed_at": ev.get("ts", ""),
+                        "installed_at": ev.get("timestamp", ev.get("ts", "")),
                         "target_path": (ev.get("state_after") or {}).get("config_path", ""),
                         "rollback_cmd": ev.get("rollback_cmd")
                     }
     except Exception:
         pass
 
-for rb_jl in sorted(glob.glob(os.path.join(log_dir, f"{host}*_rollback.jsonl"))):
+for rb_jl in sorted([p for p in glob.glob(os.path.join(log_dir, "*_rollback.jsonl")) if host.lower() in os.path.basename(p).lower()]):
     try:
         with open(rb_jl, encoding="utf-8") as f:
             for line in f:
