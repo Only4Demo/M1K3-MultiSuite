@@ -87,6 +87,11 @@ if ($wtSettings) {
         if (-not $wtJson.profiles.defaults) { $wtJson.profiles | Add-Member -NotePropertyName "defaults" -NotePropertyValue ([PSCustomObject]@{}) -Force }
         if (-not $wtJson.profiles.defaults.font) { $wtJson.profiles.defaults | Add-Member -NotePropertyName "font" -NotePropertyValue ([PSCustomObject]@{}) -Force }
         $wtJson.profiles.defaults.font | Add-Member -NotePropertyName "face" -NotePropertyValue "CaskaydiaCove Nerd Font Mono" -Force
+        foreach ($p in $wtJson.profiles.list) {
+            if ($p.commandline -match "pwsh|powershell" -and $p.commandline -notmatch "-NoLogo") {
+                $p.commandline = "$($p.commandline) -NoLogo"
+            }
+        }
         $wtJson | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $wtSettings.FullName -Encoding UTF8
         Write-M1K3Log -Level "SUCCESS" -Stage "Must2Have" -Module "terminal-font" -Action "CONFIG" -Target "Windows Terminal" -PkgSource "json" `
             -Message "Font auf CaskaydiaCove Nerd Font Mono gesetzt" -StateBefore @{ installed = $false; config_backup = $bakWt } -StateAfter @{ installed = $true; config_path = $wtSettings.FullName }
