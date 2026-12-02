@@ -63,3 +63,144 @@ upall() {
     command -v tldr >/dev/null 2>&1 && tldr --update >/dev/null 2>&1 || true
     m1k3-update
 }
+
+# === M1K3 POWER-USER ALIASES & FUNKTIONEN (MIGRIERT) ===
+alias ..="cd .."
+alias ...="cd ../.."
+alias ....="cd ../../.."
+alias c="clear"
+alias hosts="sudo nano /etc/hosts"
+command -v doggo >/dev/null 2>&1 && alias dig="doggo"
+command -v xh >/dev/null 2>&1 && alias http="xh"
+command -v trip >/dev/null 2>&1 && alias trippy="trip"
+command -v jq >/dev/null 2>&1 && alias json="jq ."
+command -v yq >/dev/null 2>&1 && alias yaml="yq ."
+
+reload() {
+    unset M1K3_MS_AUTOSTARTED
+    if [[ -n "${ZSH_VERSION:-}" ]]; then
+        source "$HOME/.zshrc" && echo -e "\033[0;32m[OK] Zsh-Profil neu geladen.\033[0m"
+    else
+        source "$HOME/.bashrc" && echo -e "\033[0;32m[OK] Bash-Profil neu geladen.\033[0m"
+    fi
+}
+
+y() {
+    local tmp cwd
+    tmp="$(mktemp -t yazi-cwd.XXXXXX 2>/dev/null || mktemp)"
+    yazi "$@" --cwd-file="$tmp"
+    cwd="$(command cat -- "$tmp")"
+    if [[ -n "$cwd" && "$cwd" != "$PWD" ]]; then
+        builtin cd -- "$cwd"
+    fi
+    rm -f -- "$tmp"
+}
+
+extract() {
+    if [[ -z "${1:-}" || ! -f "$1" ]]; then
+        echo "Verwendung: extract <archivdatei>"; return 1
+    fi
+    if command -v ouch >/dev/null 2>&1; then
+        ouch decompress "$1"
+    else
+        case "$1" in
+            *.tar.bz2|*.tbz2) tar xjf "$1" ;;
+            *.tar.gz|*.tgz)   tar xzf "$1" ;;
+            *.tar.xz|*.txz)   tar xJf "$1" ;;
+            *.tar)            tar xf "$1" ;;
+            *.zip)            unzip "$1" ;;
+            *.7z)             7zz x "$1" || 7z x "$1" ;;
+            *)                echo "Unbekanntes Archivformat: $1" ;;
+        esac
+    fi
+}
+
+myip() {
+    local local_ip pub_ip sub="api" dom="ipify.org"
+    if [[ "$(uname -s)" == "Darwin" ]]; then
+        local def_if
+        def_if="$(route -n get default 2>/dev/null | awk '/interface:/ {print $2; exit}')"
+        local_ip="$(ipconfig getifaddr "${def_if:-en0}" 2>/dev/null || ipconfig getifaddr en0 2>/dev/null || echo "nicht verbunden")"
+    else
+        local_ip="$(hostname -I 2>/dev/null | awk '{print $1}')"
+    fi
+    pub_ip="$(curl -fsSL --max-time 4 "https://${sub}.${dom}" 2>/dev/null || echo "nicht erreichbar")"
+    echo -e "\033[0;36mLokal:      \033[0m ${local_ip:-unbekannt}"
+    echo -e "\033[0;32mOeffentlich:\033[0m $pub_ip"
+}
+
+ports() {
+    local filter="${1:-}"
+    if [[ "$(uname -s)" == "Darwin" ]]; then
+        if [[ -n "$filter" ]]; then sudo lsof -iTCP -sTCP:LISTEN -P -n | grep -i "$filter"; else sudo lsof -iTCP -sTCP:LISTEN -P -n; fi
+    else
+        if [[ -n "$filter" ]]; then sudo ss -tulpn | grep -i "$filter"; else sudo ss -tulpn; fi
+    fi
+}
+
+portcheck() {
+    if [[ -z "${1:-}" || -z "${2:-}" ]]; then echo "Verwendung: portcheck <host> <port>"; return 1; fi
+    nc -zv -w 3 "$1" "$2"
+}
+
+tailf() {
+    if [[ -z "${1:-}" ]]; then echo "Verwendung: tailf <logdatei>"; return 1; fi
+    tail -f "$1"
+}
+
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    alias wireshark="open -a Wireshark"
+    flushdns() {
+        sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder
+        echo -e "\033[0;32m[OK] macOS DNS-Cache geleert.\033[0m"
+    }
+    macerrors() {
+        log show --predicate 'eventType == logEvent and messageType == error' --last "${1:-1}h" --style compact
+    }
+    webmin-url() {
+        local ip
+        ip="$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null)"
+        echo -e "\033[0;36mWebmin Dienst:\033[0m $(pgrep -f miniserv.pl >/dev/null 2>&1 && echo 'aktiv (Port 10000)' || echo 'gestoppt')"
+        echo -e "\033[0;32mLokal:         https://localhost:10000\033[0m"
+        [[ -n "$ip" ]] && echo -e "\033[0;32mNetzwerk:      https://${ip}:10000\033[0m"
+    }
+    iftop-live() {
+        local iface="${1:-$(route -n get default 2>/dev/null | awk '/interface:/ {print $2; exit}')}"
+        sudo iftop -i "${iface:-en0}"
+    }
+    trippy-mode() {
+        local mode="${1:-}" toml="$HOME/.config/trippy/trippy.toml"
+        [[ ! -f "$toml" ]] && echo "Trippy-Konfiguration nicht gefunden: $toml" && return 1
+        case "$mode" in
+            short|long) sed -i '' 's/tui-geoip-mode = ".*"/tui-geoip-mode = "'"$mode"'"/' "$toml" ;;
+            asn)        sed -i '' 's/tui-as-mode = ".*"/tui-as-mode = "asn"/;s/tui-custom-columns = ".*"/tui-custom-columns = "holsravbwdt"/' "$toml" ;;
+            noasn)      sed -i '' 's/tui-custom-columns = ".*"/tui-custom-columns = "holsravbwd"/' "$toml" ;;
+            *)          echo "Verwendung: trippy-mode <short|long|asn|noasn>" ;;
+        esac
+    }
+fi
+
+help-m1k3() {
+    local filter="${1:-}"
+    local table="Kategorie|Befehl|Beschreibung
+Navigation|.. / ... / ....|1, 2 oder 3 Verzeichnisebenen nach oben wechseln
+Navigation|z <ordner> / zi|Intelligenter Verzeichnissprung (zoxide / interaktiv)
+Navigation|y / mc|Yazi (mit cd beim Beenden) oder Midnight Commander starten
+Dateien|ls / ll / la / lt / lta|Dateien mit Icons, Details, versteckten Dateien oder Baumansicht (eza)
+Dateien|cat <datei> / extract <f>|Syntax-Highlighting (bat) oder Archive entpacken
+Git|lg / gs / ga / gc / gp|Lazygit & Git-Kurzformen
+Daten|json <f> / yaml <f>|JSON (jq) oder YAML (yq) farbig formatieren
+System|btop / fastfetch|Systemmonitor & Systeminfo
+Suite|m1k3-doctor / upall / reload|Health-Check, System-Update & Profil neu laden
+Netzwerk|myip / ports / portcheck|IP-Adressen, offene Ports & TCP-Verbindungstest
+Netzwerk|flushdns / tailf / macerrors|DNS-Cache leeren, Live-Log & macOS-Fehlerlog
+Netzwerk|mosh / trippy / dig / http|Mosh, Trippy, Doggo & xh"
+
+    echo -e "\n\033[1;36m=== M1K3-MultiSuite Cheatsheet ===\033[0m"
+    if [[ -n "$filter" ]]; then
+        { echo "$table" | head -n 1; echo "$table" | tail -n +2 | grep -i "$filter"; } | column -t -s "|"
+    else
+        echo "$table" | column -t -s "|"
+    fi
+    echo ""
+}
