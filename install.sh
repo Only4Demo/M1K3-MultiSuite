@@ -231,7 +231,7 @@ if test "$(uname -s)" = "Linux" && test "$STAGE_LOWER" = "nice4have" || test "$S
 fi
 
 if [ "$STAGE_LOWER" = "nice4have" -o "$STAGE_LOWER" = "addonapps" ]; then
-    if [ ! -f "$HOME/.config/trippy/dbip-city-lite.mmdb" ]; then
+    if [ ! -f "$HOME/.config/trippy/GeoLite2-City.mmdb" ]; then
         start_ms="$(m1k3_now_ms)"
         if mmdb_out="$(python3 "${M1K3_MS_ROOT}/core/trippy-geodb.py" 2>/dev/null)"; then
             end_ms="$(m1k3_now_ms)"
