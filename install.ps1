@@ -1,8 +1,3 @@
-function Get-M1K3Prop($obj, [string]$prop) {
-    Set-StrictMode -Off
-    if ($null -eq $obj) { return $null }
-    return $obj.$prop
-}
 ﻿[CmdletBinding()]
 param(
     [ValidateSet("Must2Have", "Nice4Have")]
@@ -11,6 +6,12 @@ param(
 )
 
 $ErrorActionPreference = "Continue"
+
+function Get-M1K3Prop($obj, [string]$prop) {
+    Set-StrictMode -Off
+    if ($null -eq $obj) { return $null }
+    return $obj.$prop
+}
 $env:M1K3_MS_ROOT = $PSScriptRoot
 $env:M1K3_MS_MODE = if ([string]::IsNullOrWhiteSpace($RollbackFile)) { "rollout" } else { "rollback" }
 
