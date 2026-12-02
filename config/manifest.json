@@ -266,6 +266,36 @@
       "apt": null,
       "dnf": "webmin",
       "pacman": null
+    },
+    {
+      "name": "nmap",
+      "cmd": "nmap",
+      "winget": "Insecure.Nmap"
+    },
+    {
+      "name": "7zip",
+      "cmd": "7z",
+      "winget": "7zip.7zip"
+    },
+    {
+      "name": "nano",
+      "cmd": "nano",
+      "winget": "GNU.Nano"
+    },
+    {
+      "name": "lynx",
+      "cmd": "lynx",
+      "winget": "Lynx.Lynx"
+    },
+    {
+      "name": "curl",
+      "cmd": "curl",
+      "winget": "cURL.cURL"
+    },
+    {
+      "name": "iperf3",
+      "cmd": "iperf3",
+      "winget": "ar51an.iPerf3"
     }
   ],
   "LinuxReleaseFallbacks": [
@@ -402,6 +432,51 @@
       "apt": null,
       "dnf": null,
       "pacman": "signal-desktop"
+    },
+    {
+      "name": "powertoys",
+      "cmd": "",
+      "winget": "Microsoft.PowerToys"
+    },
+    {
+      "name": "thonny",
+      "cmd": "",
+      "winget": "AivarAnnamaa.Thonny"
+    },
+    {
+      "name": "wiztree",
+      "cmd": "",
+      "winget": "AntibodySoftware.WizTree"
+    },
+    {
+      "name": "winscp",
+      "cmd": "",
+      "winget": "WinSCP.WinSCP"
+    },
+    {
+      "name": "mremoteng",
+      "cmd": "",
+      "winget": "mRemoteNG.mRemoteNG"
+    },
+    {
+      "name": "everything",
+      "cmd": "",
+      "winget": "voidtools.Everything"
+    },
+    {
+      "name": "diskgenius",
+      "cmd": "",
+      "winget": "Eassos.DiskGenius"
+    },
+    {
+      "name": "libreoffice",
+      "cmd": "",
+      "winget": "TheDocumentFoundation.LibreOffice"
+    },
+    {
+      "name": "paintdotnet",
+      "cmd": "",
+      "winget": "dotPDN.PaintDotNet"
     }
   ]
 }
