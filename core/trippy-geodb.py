@@ -39,9 +39,10 @@ if not os.path.exists(toml_path):
 tui-geoip-mode = "short"
 tui-as-mode = "asn"
 tui-custom-columns = "holsravbwdt"
+geoip-mmdb-file = "{mmdb_toml_val}"
 
 [dns]
-geoip-mmdb-file = "{mmdb_toml_val}"
+dns-lookup-as-info = true
 '''
     with open(toml_path, "w", encoding="utf-8") as f:
         f.write(toml_content)
