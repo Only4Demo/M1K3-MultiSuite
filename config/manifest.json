@@ -83,7 +83,6 @@
     {
       "name": "kitty",
       "cmd": "kitty",
-      "winget": "kovidgoyal.kitty",
       "port": "kitty",
       "brew": "--cask kitty",
       "apt": "kitty",
@@ -225,7 +224,7 @@
     {
       "name": "doggo",
       "cmd": "doggo",
-      "winget": "KaranSharma.doggo",
+      "winget": "mr-karan.doggo",
       "port": "doggo",
       "brew": "doggo",
       "apt": null,

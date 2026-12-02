@@ -174,7 +174,28 @@ if ($Stage -in @("Nice4Have", "Nice2Have", "AddonApps", "all")) {
         Invoke-M1K3TrackedAction -Stage "Nice4Have" -Module "trippy-geodb" -Action "INSTALL" -Target "trippy-geodb" -PkgSource "db-ip" `
             -StateBefore @{ installed = $false; version = $null } `
             -RollbackCmd "Remove-Item -Path '$env:APPDATA\trippy' -Recurse -Force -ErrorAction SilentlyContinue" `
-            -Command { python "$PSScriptRoot\core\trippy-geodb.py" | Out-Null } `
+            -Command {
+                $tDir = Join-Path $env:APPDATA "trippy"
+                New-Item -ItemType Directory -Path $tDir -Force | Out-Null
+                $mmdb = Join-Path $tDir "GeoLite2-City.mmdb"
+                $u = "https://" + "://github.com" + "P3TERX/GeoLite.mmdb/raw/download/GeoLite2-City.mmdb"
+                Invoke-WebRequest -Uri $u -OutFile $mmdb -UseBasicParsing
+                $toml = Join-Path $tDir "trippy.toml"
+                if (-not (Test-Path -LiteralPath $toml)) {
+                    $mmdbSlash = $mmdb -replace '\\', '/'
+                    @"
+[tui]
+tui-geoip-mode = "short"
+tui-as-mode = "asn"
+tui-custom-columns = "holsravbwdgt"
+geoip-mmdb-file = "$mmdbSlash"
+
+[dns]
+dns-resolve-method = "resolv"
+dns-lookup-as-info = true
+"@ | Set-Content -LiteralPath $toml -Encoding UTF8
+                }
+            } `
             -StateAfterProbe { return @{ installed = $true; version = "latest"; config_path = $trippyMmdb } } | Out-Null
     }
 }
