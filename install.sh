@@ -84,7 +84,7 @@ fi
 
 STAGES_TO_RUN=("Must2Have")
 STAGE_LOWER="$(echo "$STAGE" | tr '[:upper:]' '[:lower:]')"
-if test "$STAGE_LOWER" = "nice4have"; then
+if test "$STAGE_LOWER" = "nice4have" -o "$STAGE_LOWER" = "nice2have"; then
     STAGES_TO_RUN+=("Nice4Have")
 elif test "$STAGE_LOWER" = "addonapps"; then
     STAGES_TO_RUN+=("Nice4Have" "AddonApps")
@@ -226,7 +226,7 @@ elif test "$(uname -s)" = "Darwin" && command -v osascript >/dev/null 2>&1; then
     m1k3_log "SUCCESS" "Must2Have" "terminal-font" "CONFIG" "Apple Terminal" "osascript" "Font auf CaskaydiaCoveNFM-Regular 12 gesetzt" "false" "null" "" "true" "configured" "default settings" 0 0 ""
 fi
 
-if [ "$(uname -s)" = "Linux" ] && [ "$STAGE_LOWER" = "nice4have" -o "$STAGE_LOWER" = "addonapps" ]; then python3 "$M1K3_MS_ROOT/core/linux-fallbacks.py" || true; fi
+if [ "$(uname -s)" = "Linux" ] && [ "$STAGE_LOWER" = "nice4have" -o "$STAGE_LOWER" = "nice2have" -o "$STAGE_LOWER" = "addonapps" ]; then python3 "$M1K3_MS_ROOT/core/linux-fallbacks.py" || true; fi
 if test "$(uname -s)" = "Linux" && test "$STAGE_LOWER" = "nice4have" || test "$STAGE_LOWER" = "addonapps"; then
     if test "$PM" = "apt" && ! dpkg -s webmin >/dev/null 2>&1; then
         start_ms="$(m1k3_now_ms)"
@@ -241,7 +241,7 @@ if test "$(uname -s)" = "Linux" && test "$STAGE_LOWER" = "nice4have" || test "$S
     fi
 fi
 
-if [ "$STAGE_LOWER" = "nice4have" -o "$STAGE_LOWER" = "addonapps" ]; then
+if [ "$STAGE_LOWER" = "nice4have" -o "$STAGE_LOWER" = "nice2have" -o "$STAGE_LOWER" = "addonapps" ]; then
     if [ ! -f "$HOME/.config/trippy/GeoLite2-City.mmdb" ]; then
         start_ms="$(m1k3_now_ms)"
         if mmdb_out="$(python3 "${M1K3_MS_ROOT}/core/trippy-geodb.py" 2>/dev/null)"; then
