@@ -88,8 +88,8 @@ if ($wtSettings) {
         if (-not $wtJson.profiles.defaults.font) { $wtJson.profiles.defaults | Add-Member -NotePropertyName "font" -NotePropertyValue ([PSCustomObject]@{}) -Force }
         $wtJson.profiles.defaults.font | Add-Member -NotePropertyName "face" -NotePropertyValue "CaskaydiaCove Nerd Font Mono" -Force
         foreach ($p in $wtJson.profiles.list) {
-            if ($p.PSObject.Properties["name"].Value -match "PowerShell" -or $p.PSObject.Properties["source"].Value -match "Powershell" -or $p.PSObject.Properties["commandline"].Value -match "pwsh|powershell") {
-                $exe = if ($p.PSObject.Properties["source"].Value -match "PowershellCore" -or $p.PSObject.Properties["name"].Value -eq "PowerShell") { "pwsh.exe" } else { "powershell.exe" }
+            if ($p.PSObject.Properties.Match("name").Value -match "PowerShell" -or $p.PSObject.Properties.Match("source").Value -match "Powershell" -or $p.PSObject.Properties.Match("commandline").Value -match "pwsh|powershell") {
+                $exe = if ($p.PSObject.Properties.Match("source").Value -match "PowershellCore" -or $p.PSObject.Properties.Match("name").Value -eq "PowerShell") { "pwsh.exe" } else { "powershell.exe" }
                 $p | Add-Member -NotePropertyName "commandline" -NotePropertyValue "$exe -NoLogo" -Force
             }
         }

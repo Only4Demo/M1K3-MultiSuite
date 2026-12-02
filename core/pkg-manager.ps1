@@ -31,6 +31,7 @@ function Install-M1K3Package {
             if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne -1978335189) {
                 winget install --id $WingetId --exact --silent --scope user --accept-package-agreements --accept-source-agreements; if ($LASTEXITCODE -eq -1978335189) { $global:LASTEXITCODE = 0 }
             }
+            if ($LASTEXITCODE -eq -1978335189) { $global:LASTEXITCODE = 0 }
             Update-M1K3SessionPath
         } `
         -StateAfterProbe {
