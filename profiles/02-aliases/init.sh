@@ -52,7 +52,7 @@ upall() {
     if command -v port >/dev/null 2>&1; then
         sudo port selfupdate && sudo port upgrade outdated
     elif command -v brew >/dev/null 2>&1; then
-        brew update && brew upgrade
+        brew trust --formula jandedobbeleer/oh-my-posh/oh-my-posh >/dev/null 2>&1 || true; brew update && brew upgrade
     elif command -v apt-get >/dev/null 2>&1; then
         sudo apt-get update && sudo apt-get upgrade -y && sudo apt-get autoremove -y
     elif command -v dnf >/dev/null 2>&1; then
