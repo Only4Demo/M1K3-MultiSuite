@@ -52,3 +52,81 @@ function upall {
     if (Get-Command tldr -ErrorAction SilentlyContinue) { tldr --update }
     m1k3-update
 }
+
+# === M1K3 POWER-USER FUNKTIONEN & CHEATSHEET (WINDOWS) ===
+function .. { Set-Location .. }
+function ... { Set-Location ..\.. }
+function .... { Set-Location ..\..\.. }
+Set-Alias -Name c -Value Clear-Host -Option AllScope -ErrorAction SilentlyContinue
+if (Get-Command doggo -ErrorAction SilentlyContinue) { Set-Alias -Name dig -Value doggo -Option AllScope }
+if (Get-Command xh -ErrorAction SilentlyContinue) { Set-Alias -Name http -Value xh -Option AllScope }
+if (Get-Command trip -ErrorAction SilentlyContinue) { Set-Alias -Name trippy -Value trip -Option AllScope }
+
+function reload {
+    $env:M1K3_MS_AUTOSTARTED = $null
+    . $PROFILE
+    Write-Host "[OK] PowerShell-Profil neu geladen." -ForegroundColor Green
+}
+
+function y {
+    $tmp = [System.IO.Path]::GetTempFileName()
+    yazi @args --cwd-file="$tmp"
+    $cwd = Get-Content -LiteralPath $tmp -ErrorAction SilentlyContinue
+    if ($cwd -and (Test-Path -LiteralPath $cwd) -and ($cwd -ne $PWD.Path)) {
+        Set-Location -LiteralPath $cwd
+    }
+    Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+}
+
+function myip {
+    $localIp = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+        Where-Object { $_.InterfaceAlias -notmatch "Loopback|vEthernet" -and $_.PrefixOrigin -ne "WellKnown" } |
+        Select-Object -First 1 -ExpandProperty IPAddress)
+    $pubIp = try { (Invoke-RestMethod -Uri "https://ipify.org" -TimeoutSec 4) } catch { "nicht erreichbar" }
+    Write-Host "Lokal:       $(if ($localIp) { $localIp } else { 'unbekannt' })" -ForegroundColor Cyan
+    Write-Host "Oeffentlich: $pubIp" -ForegroundColor Green
+}
+
+function ports {
+    param([string]$Filter = "")
+    $conns = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+        Select-Object LocalAddress, LocalPort, OwningProcess, @{Name="Process";Expression={(Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).ProcessName}} |
+        Sort-Object LocalPort
+    if ($Filter) {
+        $conns | Where-Object { $_.Process -match $Filter -or $_.LocalPort -match $Filter } | Format-Table -AutoSize
+    } else {
+        $conns | Format-Table -AutoSize
+    }
+}
+
+function portcheck {
+    param([Parameter(Mandatory)][string]$TargetHost, [Parameter(Mandatory)][int]$Port)
+    Test-NetConnection -ComputerName $TargetHost -Port $Port
+}
+
+function tailf {
+    param([Parameter(Mandatory)][string]$Path)
+    Get-Content -LiteralPath $Path -Wait -Tail 25
+}
+
+function help-m1k3 {
+    param([string]$Filter = "")
+    $items = @(
+        [PSCustomObject]@{ Kategorie = "Navigation"; Befehl = ".. / ... / ....";          Beschreibung = "1, 2 oder 3 Verzeichnisebenen nach oben wechseln" }
+        [PSCustomObject]@{ Kategorie = "Navigation"; Befehl = "z <ordner> / zi";          Beschreibung = "Intelligenter Verzeichnissprung (zoxide / interaktiv)" }
+        [PSCustomObject]@{ Kategorie = "Navigation"; Befehl = "y";                        Beschreibung = "Yazi starten (mit Verzeichniswechsel beim Beenden)" }
+        [PSCustomObject]@{ Kategorie = "Dateien";    Befehl = "ls / ll / la / lt / lta";  Beschreibung = "Dateien mit Icons, Details, versteckten Dateien oder Baumansicht (eza)" }
+        [PSCustomObject]@{ Kategorie = "Dateien";    Befehl = "cat <datei>";              Beschreibung = "Syntax-Highlighting mit bat" }
+        [PSCustomObject]@{ Kategorie = "Git";        Befehl = "lg / gs / ga / gc / gp";   Beschreibung = "Lazygit & Git-Kurzformen" }
+        [PSCustomObject]@{ Kategorie = "System";     Befehl = "btop / fastfetch / gsudo"; Beschreibung = "Systemmonitor, Systeminfo & Admin-Ausfuehrung" }
+        [PSCustomObject]@{ Kategorie = "Suite";      Befehl = "m1k3-doctor / upall / reload"; Beschreibung = "Health-Check, System-Update & Profil neu laden" }
+        [PSCustomObject]@{ Kategorie = "Netzwerk";   Befehl = "myip / ports / portcheck"; Beschreibung = "IP-Adressen, offene Ports & TCP-Verbindungstest" }
+        [PSCustomObject]@{ Kategorie = "Netzwerk";   Befehl = "tailf / trippy / dig / http"; Beschreibung = "Live-Log, Trippy, Doggo & xh" }
+    )
+    Write-Host "`n=== M1K3-MultiSuite Cheatsheet ===" -ForegroundColor Cyan
+    if ($Filter) {
+        $items | Where-Object { $_.Kategorie -match $Filter -or $_.Befehl -match $Filter -or $_.Beschreibung -match $Filter } | Format-Table -AutoSize
+    } else {
+        $items | Format-Table -AutoSize
+    }
+}
