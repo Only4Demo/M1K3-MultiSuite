@@ -46,6 +46,7 @@ m1k3-doctor() {
     done
 }
 
+unalias upall 2>/dev/null || true
 upall() {
     echo "=== M1K3-MultiSuite: System- & Tool-Update (upall) ==="
     if command -v port >/dev/null 2>&1; then
