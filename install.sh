@@ -40,6 +40,7 @@ m1k3_download() {
     return 1
 }
 
+python3 "${M1K3_MS_ROOT}/core/migrate_state.py" >/dev/null 2>&1 || true
 if test -n "$ROLLBACK_FILE"; then
     if test ! -f "$ROLLBACK_FILE"; then
         m1k3_log "ACTION" "Rollback" "state-manager" "START" "$ROLLBACK_FILE" "state" "Starte zentralen Rollback (Scope: $ROLLBACK_FILE)"

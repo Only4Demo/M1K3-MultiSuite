@@ -20,6 +20,7 @@ $env:M1K3_MS_MODE = if ($Rollback -or -not [string]::IsNullOrWhiteSpace($Rollbac
 . (Join-Path $PSScriptRoot "core\logger.ps1")
 . (Join-Path $PSScriptRoot "core\pkg-manager.ps1")
 
+if (Get-Command python -ErrorAction SilentlyContinue) { python "$PSScriptRoot\core\migrate_state.py" | Out-Null }
 if ($Rollback) {
     Write-M1K3Log -Level "ACTION" -Stage "Rollback" -Module "state-manager" -Action "START" -Target $RollbackScope -Message "Starte zentralen Rollback (Scope: $RollbackScope)"
     if (-not (Test-Path -LiteralPath $script:M1K3_MS_StateFile)) {
