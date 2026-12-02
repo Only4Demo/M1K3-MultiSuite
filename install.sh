@@ -261,6 +261,6 @@ if test "$(uname -s)" = "Darwin"; then
 fi
 m1k3_log "SUCCESS" "$STAGE" "installer" "FINISH" "M1K3-MultiSuite" "$PM" "Deployment abgeschlossen. Log: $M1K3_MS_JSON_LOG"
 
-if grep -Eq "profile-hook|terminal-font|CaskaydiaCoveNFM" "$M1K3_MS_LOG" 2>/dev/null; then
+if grep -Eq "profile-hook|terminal-font|CaskaydiaCoveNFM" "${M1K3_MS_TXT_LOG:-}" 2>/dev/null; then
     printf "\n\033[5;1;33m>>> WICHTIG: Bitte Terminal-App komplett neu starten (bzw. 'reload' ausfuehren), damit Shell & Nerd-Font aktiv werden! <<<\033[0m\n\n"
 fi
