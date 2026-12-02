@@ -69,6 +69,16 @@
       "apt": "eza",
       "dnf": "eza",
       "pacman": "eza"
+    },
+    {
+      "name": "mosh",
+      "cmd": "mosh",
+      "winget": null,
+      "port": "mosh",
+      "brew": "mosh",
+      "apt": "mosh",
+      "dnf": "mosh",
+      "pacman": "mosh"
     }
   ],
   "Nice4Have": [
@@ -288,4 +298,3 @@
     }
   ]
 }
-
