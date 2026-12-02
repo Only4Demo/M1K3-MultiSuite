@@ -41,7 +41,12 @@ m1k3_download() {
 }
 
 if test -n "$ROLLBACK_FILE"; then
-    if test ! -f "$ROLLBACK_FILE"; then echo "Rollback-Datei nicht gefunden: $ROLLBACK_FILE"; exit 1; fi
+    if test ! -f "$ROLLBACK_FILE"; then
+        m1k3_log "ACTION" "Rollback" "state-manager" "START" "$ROLLBACK_FILE" "state" "Starte zentralen Rollback (Scope: $ROLLBACK_FILE)"
+        python3 "${M1K3_MS_ROOT}/core/state_manager.py" rollback "$ROLLBACK_FILE"
+        m1k3_log "SUCCESS" "Rollback" "state-manager" "DONE" "$ROLLBACK_FILE" "state" "Zentraler Rollback abgeschlossen"
+        exit 0
+    fi
     m1k3_log "ACTION" "Rollback" "installer" "START" "$ROLLBACK_FILE" "none" "Starte Rollback"
     python3 - "$ROLLBACK_FILE" << 'PY'
 import json, subprocess, sys
