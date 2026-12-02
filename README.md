@@ -24,14 +24,14 @@ Modulare Cross-Platform-Suite (**macOS, Linux, Windows**) zur standardisierten E
 
 ### macOS & Linux (`MacPorts` / `Homebrew` / `apt` / `dnf` / `pacman`)
 ```bash
-git clone https://github.com/Only4Demo/M1K3-MultiSuite.git/Only4Demo/M1K3-MultiSuite.git ~/M1K3-MultiSuite
+git clone https://github.com/Only4Demo/M1K3-MultiSuite.git ~/M1K3-MultiSuite
 cd ~/M1K3-MultiSuite
 ./install.sh --stage Must2Have   # oder --stage Nice4Have
 ```
 
 ### Windows (`winget` / PowerShell 5.1 & 7)
 ```powershell
-git clone https://github.com/Only4Demo/M1K3-MultiSuite.git/Only4Demo/M1K3-MultiSuite.git C:\Dev\M1K3-MultiSuite
+git clone https://github.com/Only4Demo/M1K3-MultiSuite.git C:\Dev\M1K3-MultiSuite
 cd C:\Dev\M1K3-MultiSuite
 .\install.ps1 -Stage Must2Have   # oder -Stage Nice4Have
 ```
