@@ -130,7 +130,7 @@ for jl_path in sorted(glob.glob(os.path.join(log_dir, "*_rollout.jsonl"))):
     with open(jl_path, encoding="utf-8", errors="ignore") as f:
         for line in f:
             try:
-                ev = json.loads(line)
+                ev = json.loads(line, strict=False)
             except Exception:
                 continue
             if ev.get("level") == "SUCCESS" and ev.get("rollback_cmd"):
@@ -148,7 +148,7 @@ for rb_jl in sorted(glob.glob(os.path.join(log_dir, "*_rollback.jsonl"))):
     try:
         with open(rb_jl, encoding="utf-8") as f:
             for line in f:
-                ev = json.loads(line)
+                ev = json.loads(line, strict=False)
                 if ev.get("level") == "SUCCESS":
                     active.pop(ev.get("target"), None)
     except Exception:
