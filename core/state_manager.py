@@ -23,7 +23,8 @@ def save_state(data):
 cmd = sys.argv[1] if len(sys.argv) > 1 else ""
 
 if cmd == "record":
-    _, _, item_id, stage, run_id, target_path, rollback_cmd = sys.argv[:7]
+    args = sys.argv[2:] + ["", "", "", "", ""]
+    item_id, stage, run_id, target_path, rollback_cmd = args[:5]
     if not rollback_cmd.strip():
         sys.exit(0)
     st = load_state()
