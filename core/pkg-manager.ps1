@@ -23,6 +23,7 @@ function Install-M1K3Package {
         }
     }
 
+    Write-Host "[INSTALL] Lade & installiere $Name ($WingetId)..." -ForegroundColor Cyan
     Invoke-M1K3TrackedAction -Stage $Stage -Module "pkg-manager" -Action "INSTALL" -Target $Name -PkgSource "winget" `
         -StateBefore @{ installed = $false; version = $null } `
         -RollbackCmd "winget uninstall --id $WingetId --silent" `
