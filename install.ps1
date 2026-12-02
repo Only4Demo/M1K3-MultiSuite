@@ -3,6 +3,7 @@ param(
     [ValidateSet("Must2Have", "Nice4Have")]
     [string]$Stage = "Must2Have",
     [switch]$Rollback,
+    [switch]$RollbackPlan,
     [string]$RollbackScope = "all",
     [string]$RollbackFile = ""
 )
@@ -21,6 +22,35 @@ $env:M1K3_MS_MODE = if ($Rollback -or -not [string]::IsNullOrWhiteSpace($Rollbac
 . (Join-Path $PSScriptRoot "core\pkg-manager.ps1")
 
 if (Get-Command python -ErrorAction SilentlyContinue) { python "$PSScriptRoot\core\migrate_state.py" | Out-Null }
+if ($RollbackPlan) {
+    if (Get-Command python -ErrorAction SilentlyContinue) { python "$PSScriptRoot\core\migrate_state.py" | Out-Null }
+    Write-Host "=== M1K3-MultiSuite Rollback-Plan ($($env:COMPUTERNAME) | Scope: $RollbackScope) ===" -ForegroundColor Cyan
+    if (-not (Test-Path -LiteralPath $script:M1K3_MS_StateFile)) {
+        Write-Host "Keine zentrale State-Datei gefunden: $($script:M1K3_MS_StateFile)" -ForegroundColor Yellow
+        exit 0
+    }
+    $state = Get-Content -LiteralPath $script:M1K3_MS_StateFile -Raw | ConvertFrom-Json
+    $items = @($state.installed_items)
+    $toRemove = switch -Regex ($RollbackScope) {
+        "^all$" { $items; break }
+        "^last$" { $lastRun = ($items | Select-Object -Last 1).run_id; @($items | Where-Object { $_.run_id -eq $lastRun }); break }
+        "^(Must2Have|Nice4Have|AddonApps|LegacyNAS)$" { @($items | Where-Object { $_.stage -ieq $RollbackScope }); break }
+        default { @($items | Where-Object { $_.id -ieq $RollbackScope }) }
+    }
+    [array]::Reverse($toRemove)
+    if ($toRemove.Count -eq 0) {
+        Write-Host "Keine installierten Komponenten fuer diesen Scope im State gefunden." -ForegroundColor Yellow
+        exit 0
+    }
+    $i = 1
+    foreach ($entry in $toRemove) {
+        Write-Host ("  {0:D2}. [{1}] {2} -> {3}" -f $i, $entry.stage, $entry.id, $entry.rollback_cmd)
+        $i++
+    }
+    Write-Host "Gesamt: $($toRemove.Count) Eintrag/Eintraege (State-Datei: $($script:M1K3_MS_StateFile))" -ForegroundColor Green
+    exit 0
+}
+
 if ($Rollback) {
     Write-M1K3Log -Level "ACTION" -Stage "Rollback" -Module "state-manager" -Action "START" -Target $RollbackScope -Message "Starte zentralen Rollback (Scope: $RollbackScope)"
     if (-not (Test-Path -LiteralPath $script:M1K3_MS_StateFile)) {
@@ -32,7 +62,7 @@ if ($Rollback) {
     $toRemove = switch -Regex ($RollbackScope) {
         "^all$" { $items; break }
         "^last$" { $lastRun = ($items | Select-Object -Last 1).run_id; @($items | Where-Object { $_.run_id -eq $lastRun }); break }
-        "^(Must2Have|Nice4Have|AddonApps)$" { @($items | Where-Object { $_.stage -ieq $RollbackScope }); break }
+        "^(Must2Have|Nice4Have|AddonApps|LegacyNAS)$" { @($items | Where-Object { $_.stage -ieq $RollbackScope }); break }
         default { @($items | Where-Object { $_.id -ieq $RollbackScope }) }
     }
     [array]::Reverse($toRemove)

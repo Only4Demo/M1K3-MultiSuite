@@ -6,10 +6,14 @@ export M1K3_MS_ROOT
 
 STAGE="Must2Have"
 ROLLBACK_FILE=""
+ROLLBACK_PLAN=""
 
 while test $# -gt 0; do
     case "$1" in
         --stage)    STAGE="$2"; shift 2 ;;
+        --rollback-plan)
+            if test -n "${2:-}" && test "${2#-}" = "${2:-}"; then ROLLBACK_PLAN="$2"; shift 2; else ROLLBACK_PLAN="all"; shift 1; fi
+            ;;
         --rollback) if test -n "${2:-}" && test "${2#-}" = "${2:-}"; then ROLLBACK_FILE="$2"; shift 2; else ROLLBACK_FILE="all"; shift 1; fi ;;
         *) echo "Unbekannter Parameter: $1"; exit 1 ;;
     esac
@@ -41,6 +45,12 @@ m1k3_download() {
 }
 
 python3 "${M1K3_MS_ROOT}/core/migrate_state.py" >/dev/null 2>&1 || true
+if test -n "$ROLLBACK_PLAN"; then
+    python3 "${M1K3_MS_ROOT}/core/migrate_state.py" >/dev/null 2>&1 || true
+    python3 "${M1K3_MS_ROOT}/core/state_manager.py" plan "$ROLLBACK_PLAN"
+    exit 0
+fi
+
 if test -n "$ROLLBACK_FILE"; then
     if test ! -f "$ROLLBACK_FILE"; then
         m1k3_log "ACTION" "Rollback" "state-manager" "START" "$ROLLBACK_FILE" "state" "Starte zentralen Rollback (Scope: $ROLLBACK_FILE)"

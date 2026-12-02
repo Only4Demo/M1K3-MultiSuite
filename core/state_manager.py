@@ -38,6 +38,28 @@ if cmd == "record":
     })
     save_state(st)
 
+elif cmd == "plan":
+    scope = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] else "all"
+    st = load_state()
+    items = st.get("installed_items", [])
+    if scope == "all":
+        to_remove = list(items)
+    elif scope == "last":
+        last_run = items[-1].get("run_id") if items else ""
+        to_remove = [x for x in items if x.get("run_id") == last_run]
+    elif scope.lower() in ("must2have", "nice4have", "addonapps", "legacynas"):
+        to_remove = [x for x in items if x.get("stage", "").lower() == scope.lower()]
+    else:
+        to_remove = [x for x in items if x.get("id", "").lower() == scope.lower()]
+
+    print(f"=== M1K3-MultiSuite Rollback-Plan ({host} | Scope: {scope}) ===")
+    if not to_remove:
+        print("Keine installierten Komponenten fuer diesen Scope im State gefunden.")
+        sys.exit(0)
+    for idx, entry in enumerate(reversed(to_remove), 1):
+        print(f"  {idx:02d}. [{entry.get('stage')}] {entry.get('id')} -> {entry.get('rollback_cmd')}")
+    print(f"Gesamt: {len(to_remove)} Eintrag/Eintraege (State-Datei: {state_file})")
+
 elif cmd == "rollback":
     scope = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] else "all"
     st = load_state()
@@ -51,7 +73,7 @@ elif cmd == "rollback":
     elif scope == "last":
         last_run = items[-1].get("run_id")
         to_remove = [x for x in items if x.get("run_id") == last_run]
-    elif scope.lower() in ("must2have", "nice4have", "addonapps"):
+    elif scope.lower() in ("must2have", "nice4have", "addonapps", "legacynas"):
         to_remove = [x for x in items if x.get("stage", "").lower() == scope.lower()]
     else:
         to_remove = [x for x in items if x.get("id", "").lower() == scope.lower()]
