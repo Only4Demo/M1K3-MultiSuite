@@ -1,6 +1,6 @@
 ﻿[CmdletBinding()]
 param(
-    [ValidateSet("Must2Have", "Nice4Have")]
+    [ValidateSet("Must2Have", "Nice4Have", "Nice2Have", "AddonApps", "all")]
     [string]$Stage = "Must2Have",
     [switch]$Rollback,
     [switch]$RollbackPlan,
@@ -99,7 +99,7 @@ Write-M1K3Log -Level "INFO" -Stage $Stage -Module "installer" -Action "START" -T
     -Message "Starte Deployment auf $($script:M1K3_MS_OsInfo.distro) ($($script:M1K3_MS_OsInfo.build))"
 
 $manifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot "config\manifest.json") -Raw | ConvertFrom-Json
-$stagesToRun = if ($Stage -eq "Nice4Have") { @("Must2Have", "Nice4Have") } else { @("Must2Have") }
+$stagesToRun = if ($Stage -in @("Nice4Have", "Nice2Have", "AddonApps", "all")) { @("Must2Have", "Nice4Have") } else { @("Must2Have") }
 
 foreach ($st in $stagesToRun) {
     foreach ($pkg in $manifest.$st) {
