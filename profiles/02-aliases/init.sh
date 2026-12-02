@@ -73,7 +73,9 @@ alias hosts="sudo nano /etc/hosts"
 command -v doggo >/dev/null 2>&1 && alias dig="doggo"
 command -v xh >/dev/null 2>&1 && alias http="xh"
 if command -v trip >/dev/null 2>&1; then
-    unalias trippy 2>/dev/null || true
+}
+unalias trippy 2>/dev/null || true
+if command -v trip >/dev/null 2>&1; then
     trippy() {
         if [[ "$(uname -s)" == "Darwin" ]]; then sudo trip "$@"; else trip "$@"; fi
         local rc=$?
