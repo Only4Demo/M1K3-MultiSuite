@@ -206,4 +206,5 @@ elif test "$(uname -s)" = "Darwin" && command -v osascript >/dev/null 2>&1; then
     m1k3_log "SUCCESS" "Must2Have" "terminal-font" "CONFIG" "Apple Terminal" "osascript" "Font auf CaskaydiaCoveNFM-Regular 12 gesetzt" "false" "null" "" "true" "configured" "default settings" 0 0 ""
 fi
 
+if [ "$(uname -s)" = "Linux" ] && [ "$STAGE_LOWER" = "nice4have" ]; then python3 "$M1K3_MS_ROOT/core/linux-fallbacks.py" || true; fi
 m1k3_log "SUCCESS" "$STAGE" "installer" "FINISH" "M1K3-MultiSuite" "$PM" "Deployment abgeschlossen. Log: $M1K3_MS_JSON_LOG"
