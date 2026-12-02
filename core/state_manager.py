@@ -2,7 +2,8 @@
 import datetime, json, os, subprocess, sys
 
 root = os.environ.get("M1K3_MS_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-host = os.environ.get("M1K3_MS_HOST", os.uname().nodename.split(".")[0])
+import subprocess as _sp
+host = os.environ.get("M1K3_MS_HOST") or _sp.check_output(["hostname", "-s"], text=True).strip()
 state_file = os.path.join(root, "logs", f"{host}_state.json")
 
 def load_state():

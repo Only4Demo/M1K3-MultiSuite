@@ -2,7 +2,8 @@
 import datetime, glob, json, os, platform, re, shutil
 
 root = os.environ.get("M1K3_MS_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-host = os.environ.get("M1K3_MS_HOST", platform.node().split(".")[0])
+import subprocess as _sp
+host = os.environ.get("M1K3_MS_HOST") or _sp.check_output(["hostname", "-s"], text=True).strip()
 log_dir = os.path.join(root, "logs")
 state_file = os.path.join(log_dir, f"{host}_state.json")
 ansi_re = re.compile(r'\x1b\[[0-9;]*m')
@@ -125,7 +126,7 @@ for txt_path in txt_files:
     except Exception:
         pass
 
-for jl_path in sorted([p for p in glob.glob(os.path.join(log_dir, "*_rollout.jsonl")) if host.lower() in os.path.basename(p).lower()]):
+for jl_path in sorted(glob.glob(os.path.join(log_dir, "*_rollout.jsonl"))):
     try:
         with open(jl_path, encoding="utf-8") as f:
             for line in f:
@@ -143,7 +144,7 @@ for jl_path in sorted([p for p in glob.glob(os.path.join(log_dir, "*_rollout.jso
     except Exception:
         pass
 
-for rb_jl in sorted([p for p in glob.glob(os.path.join(log_dir, "*_rollback.jsonl")) if host.lower() in os.path.basename(p).lower()]):
+for rb_jl in sorted(glob.glob(os.path.join(log_dir, "*_rollback.jsonl"))):
     try:
         with open(rb_jl, encoding="utf-8") as f:
             for line in f:
