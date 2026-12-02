@@ -357,6 +357,36 @@
       "apt": "wireshark",
       "dnf": "wireshark",
       "pacman": "wireshark"
+    },
+    {
+      "name": "bitwarden",
+      "cmd": null,
+      "winget": "Bitwarden.Bitwarden",
+      "port": null,
+      "brew": "bitwarden",
+      "apt": null,
+      "dnf": null,
+      "pacman": "bitwarden"
+    },
+    {
+      "name": "obsidian",
+      "cmd": null,
+      "winget": "Obsidian.Obsidian",
+      "port": null,
+      "brew": "obsidian",
+      "apt": null,
+      "dnf": null,
+      "pacman": "obsidian"
+    },
+    {
+      "name": "signal",
+      "cmd": null,
+      "winget": "OpenWhisperSystems.Signal",
+      "port": null,
+      "brew": "signal",
+      "apt": null,
+      "dnf": null,
+      "pacman": "signal-desktop"
     }
   ]
 }
