@@ -165,13 +165,6 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
     macerrors() {
         log show --predicate 'eventType == logEvent and messageType == error' --last "${1:-1}h" --style compact
     }
-    webmin-url() {
-        local ip
-        ip="$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null)"
-        echo -e "\033[0;36mWebmin Dienst:\033[0m $(pgrep -f miniserv.pl >/dev/null 2>&1 && echo 'aktiv (Port 10000)' || echo 'gestoppt')"
-        echo -e "\033[0;32mLokal:         https://localhost:10000\033[0m"
-        [[ -n "$ip" ]] && echo -e "\033[0;32mNetzwerk:      https://${ip}:10000\033[0m"
-    }
     iftop-live() {
         local iface="${1:-$(route -n get default 2>/dev/null | awk '/interface:/ {print $2; exit}')}"
         sudo iftop -i "${iface:-en0}"
