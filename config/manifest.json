@@ -79,6 +79,16 @@
       "apt": "mosh",
       "dnf": "mosh",
       "pacman": "mosh"
+    },
+    {
+      "name": "kitty",
+      "cmd": "kitty",
+      "winget": "kovidgoyal.kitty",
+      "port": "kitty",
+      "brew": "--cask kitty",
+      "apt": "kitty",
+      "dnf": "kitty",
+      "pacman": "kitty"
     }
   ],
   "Nice4Have": [

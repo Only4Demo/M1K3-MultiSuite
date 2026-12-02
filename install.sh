@@ -260,3 +260,7 @@ if test "$(uname -s)" = "Darwin"; then
     osascript -e 'tell application "Terminal" to set font name of default settings to "CaskaydiaCoveNF-Regular"' >/dev/null 2>&1 || true
 fi
 m1k3_log "SUCCESS" "$STAGE" "installer" "FINISH" "M1K3-MultiSuite" "$PM" "Deployment abgeschlossen. Log: $M1K3_MS_JSON_LOG"
+
+if grep -Eq "profile-hook|terminal-font|CaskaydiaCoveNFM" "$M1K3_MS_LOG" 2>/dev/null; then
+    printf "\n\033[5;1;33m>>> WICHTIG: Bitte Terminal-App komplett neu starten (bzw. 'reload' ausfuehren), damit Shell & Nerd-Font aktiv werden! <<<\033[0m\n\n"
+fi

@@ -181,3 +181,8 @@ if ($Stage -in @("Nice4Have", "AddonApps")) {
 
 Write-M1K3Log -Level "SUCCESS" -Stage $Stage -Module "installer" -Action "FINISH" -Target "M1K3-MultiSuite" -PkgSource "winget" `
     -Message "Deployment abgeschlossen. Log: $($script:M1K3_MS_JsonLog)"
+
+if ((Get-Content -LiteralPath $script:M1K3_MS_LogFile -Raw -ErrorAction SilentlyContinue) -match "profile-hook|terminal-font") {
+    $esc = [char]27
+    Write-Host "`n$esc[5;1;33m>>> WICHTIG: Bitte Windows Terminal komplett neu starten (bzw. 'reload' ausfuehren), damit Profil & Nerd-Font aktiv werden! <<<$esc[0m`n"
+}
