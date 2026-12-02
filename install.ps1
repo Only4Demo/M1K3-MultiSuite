@@ -99,7 +99,7 @@ Write-M1K3Log -Level "INFO" -Stage $Stage -Module "installer" -Action "START" -T
     -Message "Starte Deployment auf $($script:M1K3_MS_OsInfo.distro) ($($script:M1K3_MS_OsInfo.build))"
 
 $manifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot "config\manifest.json") -Raw | ConvertFrom-Json
-$stagesToRun = if ($Stage -in @("Nice4Have", "Nice2Have", "AddonApps", "all")) { @("Must2Have", "Nice4Have") } else { @("Must2Have") }
+$stagesToRun = if ($Stage -in @("AddonApps", "all")) { @("Must2Have", "Nice4Have", "AddonApps") } elseif ($Stage -in @("Nice4Have", "Nice2Have")) { @("Must2Have", "Nice4Have") } else { @("Must2Have") }
 
 foreach ($st in $stagesToRun) {
     foreach ($pkg in $manifest.$st) {
@@ -178,7 +178,7 @@ if ($Stage -in @("Nice4Have", "Nice2Have", "AddonApps", "all")) {
                 $tDir = Join-Path $env:APPDATA "trippy"
                 New-Item -ItemType Directory -Path $tDir -Force | Out-Null
                 $mmdb = Join-Path $tDir "GeoLite2-City.mmdb"
-                $u = "https" + "://://github.com"
+                $u = "https://" + "://github.com"
                 Invoke-WebRequest -Uri $u -OutFile $mmdb -UseBasicParsing
                 $toml = Join-Path $tDir "trippy.toml"
                 if (-not (Test-Path -LiteralPath $toml)) {
