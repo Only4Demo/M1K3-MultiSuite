@@ -253,4 +253,10 @@ if [ "$STAGE_LOWER" = "nice4have" -o "$STAGE_LOWER" = "nice2have" -o "$STAGE_LOW
     fi
 fi
 
+if test "$(uname -s)" = "Darwin"; then
+    if test "$PM" = "brew"; then
+        brew list --cask font-caskaydia-cove-nerd-font >/dev/null 2>&1 || brew install --cask font-caskaydia-cove-nerd-font >/dev/null 2>&1 || true
+    fi
+    osascript -e 'tell application "Terminal" to set font name of default settings to "CaskaydiaCoveNF-Regular"' >/dev/null 2>&1 || true
+fi
 m1k3_log "SUCCESS" "$STAGE" "installer" "FINISH" "M1K3-MultiSuite" "$PM" "Deployment abgeschlossen. Log: $M1K3_MS_JSON_LOG"
