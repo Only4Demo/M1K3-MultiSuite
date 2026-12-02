@@ -10,7 +10,7 @@ ROLLBACK_FILE=""
 while test $# -gt 0; do
     case "$1" in
         --stage)    STAGE="$2"; shift 2 ;;
-        --rollback) ROLLBACK_FILE="$2"; shift 2 ;;
+        --rollback) if test -n "${2:-}" && test "${2#-}" = "${2:-}"; then ROLLBACK_FILE="$2"; shift 2; else ROLLBACK_FILE="all"; shift 1; fi ;;
         *) echo "Unbekannter Parameter: $1"; exit 1 ;;
     esac
 done
@@ -222,6 +222,18 @@ if test "$(uname -s)" = "Linux" && test "$STAGE_LOWER" = "nice4have" || test "$S
             m1k3_log "ERROR" "Nice4Have" "webmin" "INSTALL" "webmin" "webmin-repo" "Webmin-Installation fehlgeschlagen" "false" "null" "" "false" "null" "" 0 1 ""
         fi
         rm -f "$wm_script"
+    fi
+fi
+
+if [ "$STAGE_LOWER" = "nice4have" -o "$STAGE_LOWER" = "addonapps" ]; then
+    if [ ! -f "$HOME/.config/trippy/dbip-city-lite.mmdb" ]; then
+        start_ms="$(m1k3_now_ms)"
+        if mmdb_out="$(python3 "${M1K3_MS_ROOT}/core/trippy-geodb.py" 2>/dev/null)"; then
+            end_ms="$(m1k3_now_ms)"
+            m1k3_log "SUCCESS" "Nice4Have" "trippy-geodb" "INSTALL" "trippy-geodb" "db-ip" "Trippy GeoIP-DB installiert" "false" "null" "" "true" "latest" "$mmdb_out" "$((end_ms - start_ms))" 0 "rm -rf '$HOME/.config/trippy'"
+        else
+            m1k3_log "WARN" "Nice4Have" "trippy-geodb" "INSTALL" "trippy-geodb" "db-ip" "Trippy GeoIP-DB Download uebersprungen" "false" "null" "" "false" "null" "" 0 1 ""
+        fi
     fi
 fi
 

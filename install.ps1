@@ -137,5 +137,16 @@ if ($wtSettings) {
     }
 }
 
+if ($Stage -in @("Nice4Have", "AddonApps")) {
+    $trippyMmdb = Join-Path $env:APPDATA "trippy\dbip-city-lite.mmdb"
+    if (-not (Test-Path -LiteralPath $trippyMmdb)) {
+        Invoke-M1K3TrackedAction -Stage "Nice4Have" -Module "trippy-geodb" -Action "INSTALL" -Target "trippy-geodb" -PkgSource "db-ip" `
+            -StateBefore @{ installed = $false; version = $null } `
+            -RollbackCmd "Remove-Item -Path '$env:APPDATA\trippy' -Recurse -Force -ErrorAction SilentlyContinue" `
+            -Command { python "$PSScriptRoot\core\trippy-geodb.py" | Out-Null } `
+            -StateAfterProbe { return @{ installed = $true; version = "latest"; config_path = $trippyMmdb } } | Out-Null
+    }
+}
+
 Write-M1K3Log -Level "SUCCESS" -Stage $Stage -Module "installer" -Action "FINISH" -Target "M1K3-MultiSuite" -PkgSource "winget" `
     -Message "Deployment abgeschlossen. Log: $($script:M1K3_MS_JsonLog)"
