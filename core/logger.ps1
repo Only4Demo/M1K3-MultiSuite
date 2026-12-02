@@ -50,6 +50,31 @@ function Backup-M1K3Target {
     return $null
 }
 
+
+$script:M1K3_MS_StateFile = Join-Path $script:M1K3_MS_LogDir "$($script:M1K3_MS_Host)_state.json"
+
+function Update-M1K3StateRecord {
+    param([string]$Id, [string]$Stage, [string]$TargetPath, [string]$RollbackCmd)
+    if ([string]::IsNullOrWhiteSpace($RollbackCmd)) { return }
+    $state = if (Test-Path -LiteralPath $script:M1K3_MS_StateFile) {
+        Get-Content -LiteralPath $script:M1K3_MS_StateFile -Raw | ConvertFrom-Json
+    } else {
+        [PSCustomObject]@{ host = $script:M1K3_MS_Host; updated_at = ""; installed_items = @() }
+    }
+    $filtered = @($state.installed_items | Where-Object { $_.id -ne $Id })
+    $filtered += [PSCustomObject]@{
+        id           = $Id
+        stage        = $Stage
+        run_id       = $script:M1K3_MS_RunId
+        installed_at = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ssK")
+        target_path  = $TargetPath
+        rollback_cmd = $RollbackCmd
+    }
+    $state.updated_at = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ssK")
+    $state.installed_items = $filtered
+    $state | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $script:M1K3_MS_StateFile -Encoding UTF8
+}
+
 function Write-M1K3Log {
     [CmdletBinding()]
     param(

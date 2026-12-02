@@ -2,6 +2,8 @@
 param(
     [ValidateSet("Must2Have", "Nice4Have")]
     [string]$Stage = "Must2Have",
+    [switch]$Rollback,
+    [string]$RollbackScope = "all",
     [string]$RollbackFile = ""
 )
 
@@ -13,10 +15,38 @@ function Get-M1K3Prop($obj, [string]$prop) {
     return $obj.$prop
 }
 $env:M1K3_MS_ROOT = $PSScriptRoot
-$env:M1K3_MS_MODE = if ([string]::IsNullOrWhiteSpace($RollbackFile)) { "rollout" } else { "rollback" }
+$env:M1K3_MS_MODE = if ($Rollback -or -not [string]::IsNullOrWhiteSpace($RollbackFile)) { "rollback" } else { "rollout" }
 
 . (Join-Path $PSScriptRoot "core\logger.ps1")
 . (Join-Path $PSScriptRoot "core\pkg-manager.ps1")
+
+if ($Rollback) {
+    Write-M1K3Log -Level "ACTION" -Stage "Rollback" -Module "state-manager" -Action "START" -Target $RollbackScope -Message "Starte zentralen Rollback (Scope: $RollbackScope)"
+    if (-not (Test-Path -LiteralPath $script:M1K3_MS_StateFile)) {
+        Write-Host "[INFO] Keine zentrale State-Datei gefunden: $($script:M1K3_MS_StateFile)" -ForegroundColor Yellow
+        exit 0
+    }
+    $state = Get-Content -LiteralPath $script:M1K3_MS_StateFile -Raw | ConvertFrom-Json
+    $items = @($state.installed_items)
+    $toRemove = switch -Regex ($RollbackScope) {
+        "^all$" { $items; break }
+        "^last$" { $lastRun = ($items | Select-Object -Last 1).run_id; @($items | Where-Object { $_.run_id -eq $lastRun }); break }
+        "^(Must2Have|Nice4Have|AddonApps)$" { @($items | Where-Object { $_.stage -ieq $RollbackScope }); break }
+        default { @($items | Where-Object { $_.id -ieq $RollbackScope }) }
+    }
+    [array]::Reverse($toRemove)
+    $removedIds = @()
+    foreach ($entry in $toRemove) {
+        Write-Host "[ROLLBACK] ($($entry.stage)/$($entry.id)) -> $($entry.rollback_cmd)" -ForegroundColor Yellow
+        Invoke-Expression $entry.rollback_cmd
+        if ($LASTEXITCODE -eq 0 -or $null -eq $LASTEXITCODE) { $removedIds += $entry.id }
+    }
+    $state.installed_items = @($items | Where-Object { $removedIds -notcontains $_.id })
+    $state.updated_at = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ssK")
+    $state | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $script:M1K3_MS_StateFile -Encoding UTF8
+    Write-M1K3Log -Level "SUCCESS" -Stage "Rollback" -Module "state-manager" -Action "DONE" -Target $RollbackScope -Message "Zentraler Rollback abgeschlossen"
+    exit 0
+}
 
 if (-not [string]::IsNullOrWhiteSpace($RollbackFile)) {
     if (-not (Test-Path -LiteralPath $RollbackFile)) { throw "Rollback-Datei nicht gefunden: $RollbackFile" }
