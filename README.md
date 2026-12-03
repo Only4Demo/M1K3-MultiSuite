@@ -100,7 +100,7 @@ curl -fsSL https://githubusercontent.com/Only4Demo/M1K3-MultiSuite/main/bootstra
 * **macOS / Linux:** `~/M1K3-MultiSuite/install.sh --app wireshark`
 * **Windows:** `C:\Dev\M1K3-MultiSuite\install.ps1 -App openssh-server`
 
-> **Windows Terminal Automatik:** Bei der Windows-Einrichtung wird Windows Terminal automatisch auf **PowerShell 7.x (`pwsh.exe`)**, **112 × 32 Zeichen**, **zentrierten Start** sowie **Autostart bei Anmeldung** konfiguriert.
+> **Windows Terminal Automatik:** Bei der Windows-Einrichtung wird Windows Terminal automatisch auf **PowerShell 7.x (`pwsh.exe`)**, **112 × 32 Zeichen**, **zentrierten Start** sowie **Autostart bei Anmeldung** (genau eine zentrierte Instanz via `defaultProfile`) konfiguriert.
 >
 > **SSH-Erlebnis (Windows & Unix):** Eingehende SSH-Verbindungen starten automatisch in PowerShell 7 (`DefaultShell`), führen **`btop` -> `fastfetch`** aus und blenden die Befehls-Ladezeit im Prompt automatisch aus.
 
