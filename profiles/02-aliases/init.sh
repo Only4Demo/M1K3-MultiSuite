@@ -68,7 +68,7 @@ m1k3-ports() {
     printf "\n\033[1;36m=== M1K3 Listening Ports (%s) ===\033[0m\n" "$(hostname)"
     local list sel pid
     if [[ "$(uname -s)" == "Darwin" ]]; then
-        list=$(lsof -iTCP -sTCP:LISTEN -nP 2>/dev/null | awk 'NR>1 {printf "Port %-6s | PID %-7s | %s\n", gensub(/.*:/,"",1,$9), $2, $1}' | sort -u)
+        list=$(lsof -iTCP -sTCP:LISTEN -nP 2>/dev/null | awk 'NR>1 {p=$9; sub(/.*:/,"",p); printf "Port %-6s | PID %-7s | %s\n", p, $2, $1}' | sort -u)
     else
         list=$(ss -tlnpH 2>/dev/null | awk '{match($0,/pid=([0-9]+)/,p); match($0,/"([^"]+)"/,n); sub(/.*:/,"",$4); printf "Port %-6s | PID %-7s | %s\n", $4, (p[1]?p[1]:"-"), (n[1]?n[1]:"system")}' | sort -u)
     fi
@@ -83,10 +83,13 @@ m1k3-ports() {
 
 m1k3-ssh() {
     local hosts sel
-    hosts=$(awk '/^Host / && $2 !~ /\*/ {print $2}' ~/.ssh/config 2>/dev/null; awk '{print $1}' ~/.ssh/known_hosts 2>/dev/null | tr ',' '\n' | sed -E 's/^\[([^]]+)\]:.*/\1/' | grep -v '^|')
+    hosts=$(
+        awk '/^Host / && $2 !~ /\*/ {print $2}' ~/.ssh/config 2>/dev/null
+        awk '{print $1}' ~/.ssh/known_hosts 2>/dev/null | tr ',' '\n' | sed -E 's/^\[([^]]+)\]:.*/\1/' | grep -v '^|'
+    )
     hosts=$(printf "%s\n" "$hosts" | awk 'NF' | sort -u)
     if [[ -z "$hosts" ]]; then
-        printf "\033[1;33mKeine SSH-Hosts in ~/.ssh/config oder known_hosts gefunden.\033[0m\n"
+        printf "\033[1;33mKeine SSH-Hosts in ~/.ssh/config oder known_hosts gefunden (Tipp: erst einmal per ssh verbinden oder ~/.ssh/config anlegen).\033[0m\n"
         return 1
     fi
     if command -v fzf >/dev/null 2>&1; then
@@ -99,7 +102,23 @@ m1k3-ssh() {
 
 m1k3-weather() {
     local city="${*:-Muenchen}"
-    curl -fsSL --max-time 4 "https://wttr.in{city// /+}?format=3&lang=de" 2>/dev/null || printf "Wetterdaten nicht erreichbar.\n"
+    local out
+    out=$(curl -fsSL -A "curl/8.0" --max-time 6 "https://wttr.in{city// /+}?format=3&lang=de" 2>/dev/null)
+    if [[ -n "$out" && "$out" != *"Unknown location"* ]]; then
+        printf "%s\n" "$out"
+    else
+        python3 - "$city" << 'PYW'
+import json, sys, urllib.parse, urllib.request
+city = sys.argv[1]
+try:
+    g = json.loads(urllib.request.urlopen(f"https://open-meteo.com{urllib.parse.quote(city)}&count=1&language=de", timeout=5).read())
+    r = g["results"][0]
+    w = json.loads(urllib.request.urlopen(f"https://open-meteo.com{r['latitude']}&longitude={r['longitude']}&current_weather=true", timeout=5).read())["current_weather"]
+    print(f"{r['name']}: {w['temperature']}°C, Wind {w['windspeed']} km/h")
+except Exception:
+    print("Wetterdaten nicht erreichbar.")
+PYW
+    fi
 }
 
 m1k3-qr() {
@@ -107,6 +126,8 @@ m1k3-qr() {
     if command -v qrencode >/dev/null 2>&1; then
         qrencode -t UTF8 "$*"
     else
-        curl -fsSL --max-time 4 "https://qrenco.de(python3 -c 'import urllib.parse,sys; print(urllib.parse.quote(" ".join(sys.argv[1:])))' "$@")"
+        local enc
+        enc=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(" ".join(sys.argv[1:]), safe=""))' "$@")
+        curl -fsSLg -A "curl/8.0" --max-time 6 "https://qrenco.de{enc}"
     fi
 }
