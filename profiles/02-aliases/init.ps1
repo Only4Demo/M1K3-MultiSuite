@@ -207,7 +207,7 @@ function m1k3-bench {
     } catch { Write-Host "Internet-DL:  n/a`n" -ForegroundColor Yellow }
 }
 
-function m1k3-matrix / m1k3-ports / m1k3-ssh / m1k3-weather / m1k3-qr {
+function m1k3-matrix {
     if (Get-Command cmatrix -ErrorAction SilentlyContinue) { cmatrix -b -C green; return }
     $e = [char]27; $chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%&*".ToCharArray(); $rng = [System.Random]::new()
     try {
