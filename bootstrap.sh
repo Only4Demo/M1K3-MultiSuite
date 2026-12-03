@@ -3,7 +3,7 @@ set -euo pipefail
 
 REPO_URL="https://github.com"
 DEST_DIR="$HOME/M1K3-MultiSuite"
-STAGE="${1:-all}"
+STAGE="${1:-Must2Have}"
 
 printf "\033[1;36m=== M1K3-MultiSuite Unix Bootstrap (Stage: %s) ===\033[0m\n" "$STAGE"
 
