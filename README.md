@@ -4,6 +4,14 @@ Plattformübergreifende Terminal-, Shell- und System-Setup-Suite für **macOS** 
 
 ---
 
+## Vorschau (btop & fastfetch mit Oh-My-Posh-Prompt)
+
+| Systemmonitor (`btop`) | Systeminfo (`fastfetch`) & M1K3-Prompt |
+| :---: | :---: |
+| ![btop Systemmonitor](docs/btop.png) | ![fastfetch und M1K3 Prompt](docs/fastfetch-prompt.png) |
+
+---
+
 ## 1. Erste Schritte (Zero-Touch Bootstrap)
 
 Auf einem frischen oder neu aufgesetzten System genügt ein einziger Befehl. Der Bootstrapper installiert bei Bedarf automatisch `git`, klont das Repository und startet den schnellen Basis-Rollout (`Must2Have`).
