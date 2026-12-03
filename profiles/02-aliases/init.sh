@@ -127,7 +127,8 @@ PYS
 
 m1k3-weather() {
     local city="${*:-Muenchen}"
-    local q="${city// /+}"
+    local q
+    q=$(printf "%s" "$city" | tr ' ' '+')
     local out
     out=$(command curl -fsSL -A "curl/8.0" --max-time 6 "https://wttr.in{q}?format=3&lang=de" 2>/dev/null)
     if [[ -n "$out" && "$out" != *"Unknown"* && "$out" != *"<html"* ]]; then
