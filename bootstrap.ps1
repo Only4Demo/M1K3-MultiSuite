@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
-$RepoUrl = "https://github.com"
-$ZipUrl  = "https://github.com"
+$RepoUrl = "https://github.com" + "/Only4Demo/M1K3-MultiSuite.git"
+$ZipUrl  = "https://github.com" + "/Only4Demo/M1K3-MultiSuite/archive/refs/heads/main.zip"
 $DestDir = "C:\Dev\M1K3-MultiSuite"
 
 Write-Host "=== M1K3-MultiSuite Windows Bootstrap ===" -ForegroundColor Cyan
