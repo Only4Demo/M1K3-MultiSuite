@@ -141,24 +141,7 @@ M1K3-MultiSuite/
 
 | Befehl | Funktion |
 | :--- | :--- |
-| **`help-m1k3`** | Zeigt das kompakte Befehls-Cheatsheet im Terminal an (optional filterbar: `help-m1k3 netzwerk`) |
-| **`m1k3-update`** | Aktualisiert die M1K3-MultiSuite per `git pull` auf den neuesten Stand |
-| **`m1k3-doctor`** | Prüft alle installierten Suite-Werkzeuge und Pfade auf Verfügbarkeit |
-| **`m1k3-test`** | Zeigt die 256-Farben-ANSI-Matrix (`000`–`255`), TrueColor-Balken und Nerd-Font-Icons im Terminal |
-
-| **`m1k3-net`** | Kompaktes Netzwerk-Dashboard (lokale IPs, Gateway, DNS, Public IP & lauschende Ports) |
-| **`m1k3-bench`** | Misst Shell-Startzeit, Disk-Write-Speed, DNS-Latenz und Internet-Downloadrate |
-| **`m1k3-matrix`** | Oldschool ANSI-Matrix-Regen direkt im Terminal (ohne Zusatzpakete, Beenden mit `q`, `Esc` oder `Strg+C`) |
-
-| **`m1k3-ports`** | Interaktiver Listening-Port- & Prozess-Manager über `fzf` (Port & PID anzeigen oder gezielt beenden) |
-| **`m1k3-ssh`** | Durchsuchbares `fzf`-Auswahlmenü aus `~/.ssh/config` und `known_hosts` für schnelle SSH-Logins |
-| **`m1k3-weather`** | Kompakte einzeilige Terminal-Wettervorschau (`wttr.in`, Standard: München oder `m1k3-weather <Ort>`) |
-| **`m1k3-qr`** | Erzeugt aus jeder URL oder jedem Text direkt einen scanbaren Unicode-QR-Code im Terminal |
-| **`upall`** | Aktualisiert alle System- und Paketmanager-Pakete (`brew`, `port`, `apt`, `dnf`, `urpmi`, `pacman`, `winget`) |
-| **`reload`** | Lädt das Shell-Profil (`~/.zshrc`, `~/.bashrc` oder `$PROFILE`) sofort neu |
-| **`lt` / `lta`** | Baumansicht des aktuellen Verzeichnisses mit Icons (`eza --tree`) |
-| **`y` / `mc`** | Startet Yazi (mit automatischem `cd` beim Beenden) oder Midnight Commander |
-| **`trippy <host>`** | Visueller MTR-/Traceroute-Monitor mit GeoIP-Standortdaten und Weltkarte (`m`) |
+| **`help-m1k3`** – **`trippy <host>`** | Kompaktes Cheatsheet, System-Updates (`m1k3-update`, `upall`), Diagnostik (`m1k3-doctor`, `m1k3-net`, `m1k3-bench`), Terminal-Tools (`m1k3-matrix`, `m1k3-qr`, `m1k3-weather`), Navigation (`lt`, `y`, `mc`) und Netzwerk-Helfer (vollständige Befehlsliste im Skript). |
 
 ---
 
