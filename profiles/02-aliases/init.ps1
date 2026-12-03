@@ -295,19 +295,32 @@ function m1k3-ssh {
 function m1k3-weather {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$City)
     $loc = if ($City) { ($City -join "+") } else { "Muenchen" }
-    $u1 = 'https://' + 'wttr.in/' + $loc + '?format=3&lang=de'
-    $res = (& curl.exe -sL --ssl-no-revoke --max-time 6 "$u1" 2>$null) -join "`n"
+    $psi = [System.Diagnostics.ProcessStartInfo]::new("curl.exe")
+    $psi.Arguments = "-sL --ssl-no-revoke --max-time 6 `"https://wttr.in{loc}?format=3&lang=de`""
+    $psi.RedirectStandardOutput = $true
+    $psi.StandardOutputEncoding = [System.Text.Encoding]::UTF8
+    $psi.UseShellExecute = $false
+    $p = [System.Diagnostics.Process]::Start($psi)
+    $res = $p.StandardOutput.ReadToEnd().Trim()
+    $p.WaitForExit()
     if ($res -and $res -notmatch "Unknown" -and $res -notmatch "<html") {
-        Write-Host $res.Trim()
-        return
+        Write-Host $res
+    } else {
+        Write-Host "Wetterdaten nicht erreichbar." -ForegroundColor Yellow
     }
-    Write-Host "Wetterdaten nicht erreichbar." -ForegroundColor Yellow
 }
 
 function m1k3-qr {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Text)
     if (-not $Text) { Write-Host "Verwendung: m1k3-qr <Text oder URL>" -ForegroundColor Yellow; return }
     $encoded = ($Text -join "+")
-    $u = 'https://' + 'qrenco.de/' + $encoded
-    & curl.exe -sLg --ssl-no-revoke --max-time 6 "$u"
+    $psi = [System.Diagnostics.ProcessStartInfo]::new("curl.exe")
+    $psi.Arguments = "-sLg --ssl-no-revoke --max-time 6 `"https://qrenco.de`""
+    $psi.RedirectStandardOutput = $true
+    $psi.StandardOutputEncoding = [System.Text.Encoding]::UTF8
+    $psi.UseShellExecute = $false
+    $p = [System.Diagnostics.Process]::Start($psi)
+    $res = $p.StandardOutput.ReadToEnd()
+    $p.WaitForExit()
+    Write-Host $res
 }
