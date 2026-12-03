@@ -141,7 +141,22 @@ M1K3-MultiSuite/
 
 | Befehl | Funktion |
 | :--- | :--- |
-| **`help-m1k3`** – **`trippy <host>`** | Kompaktes Cheatsheet, System-Updates (`m1k3-update`, `upall`), Diagnostik (`m1k3-doctor`, `m1k3-net`, `m1k3-bench`), Terminal-Tools (`m1k3-matrix`, `m1k3-qr`, `m1k3-weather`), Navigation (`lt`, `y`, `mc`) und Netzwerk-Helfer (vollständige Befehlsliste im Skript). |
+| **`help-m1k3`** | Kompaktes Befehls-Cheatsheet im Terminal |
+| **`m1k3-update`** | M1K3-MultiSuite per `git pull` aktualisieren |
+| **`m1k3-doctor`** | Suite-Werkzeuge und Pfade auf Verfügbarkeit prüfen |
+| **`m1k3-test`** | 256-Farben-ANSI-Matrix und Nerd-Font-Icons anzeigen |
+| **`m1k3-net`** | Netzwerk-Dashboard (IPs, Gateway, DNS, Ports) |
+| **`m1k3-bench`** | Startzeit, Disk-Speed, DNS-Latenz und Download messen |
+| **`m1k3-matrix`** | Oldschool ANSI-Matrix-Regen im Terminal |
+| **`m1k3-ports`** | Interaktiver Listening-Port- & Prozess-Manager (`fzf`) |
+| **`m1k3-ssh`** | Durchsuchbares SSH-Auswahlmenü (`~/.ssh/config`) |
+| **`m1k3-weather`** | Einzeilige Terminal-Wettervorschau (`wttr.in`) |
+| **`m1k3-qr`** | Unicode-QR-Code direkt im Terminal erzeugen |
+| **`upall`** | Alle Paketmanager-Pakete systemübergreifend aktualisieren |
+| **`reload`** | Shell-Profil (`~/.zshrc` etc.) sofort neu laden |
+| **`lt` / `lta`** | Verzeichnis-Baumansicht mit Icons (`eza --tree`) |
+| **`y` / `mc`** | Yazi-Dateimanager oder Midnight Commander starten |
+| **`trippy <host>`** | Visueller MTR-/Traceroute-Monitor mit GeoIP |
 
 ---
 
