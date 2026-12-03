@@ -120,12 +120,21 @@ if (-not $fontCheck) {
         -StateAfterProbe { return @{ installed = $true; version = "NerdFont"; config_path = "Windows Fonts" } } | Out-Null
 }
 
+try {
+    if ((Get-ExecutionPolicy -Scope CurrentUser) -in @("Restricted", "Undefined")) {
+        Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force -ErrorAction SilentlyContinue
+    }
+} catch {}
+
 $docsDir = [Environment]::GetFolderPath("MyDocuments")
-$allProfiles = @(
-    $PROFILE,
-    (Join-Path $docsDir "WindowsPowerShell\Microsoft.PowerShell_profile.ps1"),
-    (Join-Path $docsDir "PowerShell\Microsoft.PowerShell_profile.ps1")
-) | Select-Object -Unique
+$docRoots = @($docsDir, (Join-Path $env:USERPROFILE "Documents"))
+if ($env:OneDrive) { $docRoots += (Join-Path $env:OneDrive "Documents") }
+$allProfiles = @($PROFILE)
+foreach ($dr in ($docRoots | Where-Object { $_ } | Select-Object -Unique)) {
+    $allProfiles += (Join-Path $dr "WindowsPowerShell\Microsoft.PowerShell_profile.ps1")
+    $allProfiles += (Join-Path $dr "PowerShell\Microsoft.PowerShell_profile.ps1")
+}
+$allProfiles = $allProfiles | Select-Object -Unique
 
 foreach ($targetProf in $allProfiles) {
     $pDir = Split-Path -Parent $targetProf
