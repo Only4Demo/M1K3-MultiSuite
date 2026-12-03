@@ -192,7 +192,7 @@ if (-not $isAdmin -and (Get-Command gsudo -ErrorAction SilentlyContinue)) {
 }
 
 $sshdSvc = Get-Service sshd -ErrorAction SilentlyContinue
-if ($sshdSvc -and ($sshdSvc.Status -eq "Running") { Write-M1K3Log -Level "SUCCESS" -Stage "Nice4Have" -Module "openssh-server" -Action "START" -Target "openssh-server" -PkgSource "dism" -Message "OpenSSH-Server aktiv (Running & Automatic)" } elseif ($sshdSvc) {
+if ($sshdSvc -and ($sshdSvc.Status -eq "Running")) { Write-M1K3Log -Level "SUCCESS" -Stage "Nice4Have" -Module "openssh-server" -Action "START" -Target "openssh-server" -PkgSource "dism" -Message "OpenSSH-Server aktiv (Running & Automatic)" } elseif ($sshdSvc) {
     Write-M1K3Log -Level "WARN" -Stage "Nice4Have" -Module "openssh-server" -Action "CHECK" -Target "openssh-server" -PkgSource "dism" -Message "Installiert, aber sshd steht noch auf $($sshdSvc.Status) (Admin-Terminal erforderlich)"
 }
 }
