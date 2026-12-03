@@ -12,6 +12,12 @@ Plattformübergreifende Terminal-, Shell- und System-Setup-Suite für **macOS** 
 
 ---
 
+## Plattform-Galerie (`fastfetch` & M1K3-Prompt)
+
+| macOS (`zsh` / Brew & MacPorts) | Linux / Unix (`bash` / `zsh`) | Windows (`PowerShell 7` / WT) |
+| :---: | :---: | :---: |
+| ![macOS fastfetch und Prompt](docs/fastfetch-macos.png) | ![Linux fastfetch und Prompt](docs/fastfetch-linux.png) | ![Windows fastfetch und Prompt](docs/fastfetch-windows.png) |
+
 ## Terminal-Vorschau (`btop` -> `fastfetch` -> M1K3-Prompt)
 
 Nach jedem interaktiven Login startet zunächst **`btop`**. Sobald `btop` mit `q` beendet wird, erscheint die Systemübersicht über **`fastfetch`** gefolgt vom einheitlichen **Oh-My-Posh-Prompt**:
