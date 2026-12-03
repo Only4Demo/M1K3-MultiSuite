@@ -1,3 +1,8 @@
+$wgLinks = Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Links"
+if ((Test-Path -LiteralPath $wgLinks) -and ($env:PATH -notlike "*$wgLinks*")) {
+    $env:PATH = "$wgLinks;$env:PATH"
+}
+
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $env:XDG_CONFIG_HOME = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $HOME ".config" }
 
