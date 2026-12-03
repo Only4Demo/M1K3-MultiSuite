@@ -253,41 +253,76 @@ function m1k3-ports {
 
 function m1k3-ssh {
     $sshDir = Join-Path $HOME ".ssh"
-    $hosts = @()
+    $hosts = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
     $cfg = Join-Path $sshDir "config"
     $kh  = Join-Path $sshDir "known_hosts"
     if (Test-Path $cfg) {
-        $hosts += Select-String -Path $cfg -Pattern "^Host\s+([^\*\s]+)" | ForEach-Object { $_.Matches.Groups[1].Value }
+        foreach ($line in (Get-Content $cfg -ErrorAction SilentlyContinue)) {
+            if ($line -match '^\s*Host\s+(.+)$') {
+                foreach ($h in ($Matches[1] -split '\s+')) {
+                    if ($h -and $h -notmatch '[\*\?]') { $null = $hosts.Add($h) }
+                }
+            }
+        }
     }
     if (Test-Path $kh) {
-        $hosts += Get-Content $kh -ErrorAction SilentlyContinue | ForEach-Object { ($_ -split "\s+")[0] -split "," } | ForEach-Object { $_ -replace "^\[([^\]]+)\]:.*", '$1' } | Where-Object { $_ -and $_ -notmatch "^\|" }
+        foreach ($line in (Get-Content $kh -ErrorAction SilentlyContinue)) {
+            $t = $line.Trim()
+            if (-not $t -or $t.StartsWith("#") -or $t.StartsWith("|")) { continue }
+            $first = ($t -split '\s+')[0]
+            foreach ($entry in ($first -split ',')) {
+                if ($entry -match '^\[([^\]]+)\]:(\d+)$') {
+                    $null = $hosts.Add("-p $($Matches[2]) $($Matches[1])")
+                } elseif ($entry) {
+                    $null = $hosts.Add($entry)
+                }
+            }
+        }
     }
-    $hosts = $hosts | Select-Object -Unique | Sort-Object
-    if (-not $hosts) {
+    $sorted = $hosts | Sort-Object
+    if (-not $sorted) {
         Write-Host "Keine SSH-Hosts in ~/.ssh/config oder known_hosts gefunden." -ForegroundColor Yellow
         return
     }
     if (Get-Command fzf -ErrorAction SilentlyContinue) {
-        $sel = $hosts | fzf --height=40% --reverse --prompt="SSH Host > "
-        if ($sel) { ssh $sel }
+        $sel = $sorted | fzf --height=40% --reverse --prompt="SSH Host > "
+        if ($sel) { Invoke-Expression "ssh $sel" }
     } else {
-        $hosts | ForEach-Object { Write-Host $_ }
+        $sorted | ForEach-Object { Write-Host $_ }
     }
 }
 
 function m1k3-weather {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$City)
     $loc = if ($City) { ($City -join "+") } else { "Muenchen" }
+    $u1 = "https://" + "wttr.in/${loc}?format=3&lang=de"
     try {
-        (Invoke-WebRequest -Uri "https://wttr.in{loc}?format=3&lang=de" -UseBasicParsing -TimeoutSec 4).Content
-    } catch { Write-Host "Wetterdaten nicht erreichbar." -ForegroundColor Yellow }
+        $res = (Invoke-WebRequest -Uri $u1 -UserAgent "curl/8.0" -UseBasicParsing -TimeoutSec 6 -ErrorAction Stop).Content.Trim()
+        if ($res -and $res -notmatch "Unknown" -and $res -notmatch "<html") {
+            Write-Host $res
+            return
+        }
+    } catch {}
+    try {
+        $u2 = "https://" + "://open-meteo.com{loc}&count=1&language=de"
+        $geo = Invoke-RestMethod -Uri $u2 -TimeoutSec 6 -ErrorAction Stop
+        $r = $geo.results[0]
+        if ($r) {
+            $u3 = "https://" + "://open-meteo.com"
+            $w = (Invoke-RestMethod -Uri $u3 -TimeoutSec 6 -ErrorAction Stop).current_weather
+            Write-Host "$($r.name): $($w.temperature)°C, Wind $($w.windspeed) km/h"
+            return
+        }
+    } catch {}
+    Write-Host "Wetterdaten nicht erreichbar." -ForegroundColor Yellow
 }
 
 function m1k3-qr {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Text)
     if (-not $Text) { Write-Host "Verwendung: m1k3-qr <Text oder URL>" -ForegroundColor Yellow; return }
     $encoded = ($Text -join "+")
+    $u = "https://" + "qrenco.de/$encoded"
     try {
-        (Invoke-WebRequest -Uri "https://qrenco.de" -UserAgent "curl/8.0" -UseBasicParsing -TimeoutSec 4).Content
+        (Invoke-WebRequest -Uri $u -UserAgent "curl/8.0" -UseBasicParsing -TimeoutSec 6).Content
     } catch { Write-Host "QR-Dienst nicht erreichbar." -ForegroundColor Yellow }
 }
