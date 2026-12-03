@@ -83,18 +83,43 @@ m1k3-ports() {
 
 m1k3-ssh() {
     local hosts sel
-    hosts=$(
-        awk '/^Host / && $2 !~ /\*/ {print $2}' ~/.ssh/config 2>/dev/null
-        awk '{print $1}' ~/.ssh/known_hosts 2>/dev/null | tr ',' '\n' | sed -E 's/^\[([^]]+)\]:.*/\1/' | grep -v '^|'
-    )
-    hosts=$(printf "%s\n" "$hosts" | awk 'NF' | sort -u)
+    hosts=$(python3 - << 'PYS'
+import os, re
+hosts = set()
+cfg = os.path.expanduser("~/.ssh/config")
+kh  = os.path.expanduser("~/.ssh/known_hosts")
+if os.path.isfile(cfg):
+    with open(cfg, "r", errors="ignore") as f:
+        for line in f:
+            m = re.match(r"^\s*Host\s+(.+)$", line, re.I)
+            if m:
+                for h in m.group(1).split():
+                    if "*" not in h and "?" not in h:
+                        hosts.add(h)
+if os.path.isfile(kh):
+    with open(kh, "r", errors="ignore") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or line.startswith("|"):
+                continue
+            first = line.split()[0]
+            for entry in first.split(","):
+                m = re.match(r"^\[([^\]]+)\]:(\d+)$", entry)
+                if m:
+                    hosts.add(f"-p {m.group(2)} {m.group(1)}")
+                else:
+                    hosts.add(entry)
+for h in sorted(hosts):
+    print(h)
+PYS
+)
     if [[ -z "$hosts" ]]; then
-        printf "\033[1;33mKeine SSH-Hosts in ~/.ssh/config oder known_hosts gefunden (Tipp: erst einmal per ssh verbinden oder ~/.ssh/config anlegen).\033[0m\n"
+        printf "\033[1;33mKeine SSH-Hosts in ~/.ssh/config oder known_hosts gefunden.\033[0m\n"
         return 1
     fi
     if command -v fzf >/dev/null 2>&1; then
         sel=$(printf "%s\n" "$hosts" | fzf --height=40% --reverse --prompt="SSH Host > ")
-        [[ -n "$sel" ]] && ssh "$sel"
+        [[ -n "$sel" ]] && eval "ssh $sel"
     else
         printf "%s\n" "$hosts"
     fi
