@@ -7,6 +7,18 @@ function Update-M1K3SessionPath {
 function Install-M1K3Package {
     param([string]$Stage, [string]$Name, [string]$Cmd, [string]$WingetId)
 
+        if ($Name -eq "google-chrome") {
+        $chromePaths = @(
+            "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
+            "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
+            "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe"
+        )
+        if ($chromePaths | Where-Object { Test-Path -LiteralPath $_ }) {
+            Write-M1K3Log -Level "INFO" -Stage $Stage -Module "pkg-manager" -Action "CHECK" -Target $Name -PkgSource "winget" -Message "Bereits installiert (chrome.exe)"
+            return
+        }
+    }
+
     if ([string]::IsNullOrWhiteSpace($WingetId)) {
         Write-M1K3Log -Level "INFO" -Stage $Stage -Module "pkg-manager" -Action "SKIP" -Target $Name -PkgSource "winget" -Message "Kein winget-Mapping"
         return
