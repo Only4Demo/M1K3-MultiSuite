@@ -157,7 +157,7 @@ foreach ($targetProf in $allProfiles) {
     $pDir = Split-Path -Parent $targetProf
     if (-not (Test-Path -LiteralPath $pDir)) { New-Item -ItemType Directory -Path $pDir -Force | Out-Null }
     if (-not (Test-Path -LiteralPath $targetProf)) { New-Item -ItemType File -Path $targetProf -Force | Out-Null }
-    $pContent = Get-Content -LiteralPath $targetProf -Raw -ErrorAction SilentlyContinue
+    [string]$pContent = Get-Content -LiteralPath $targetProf -Raw -ErrorAction SilentlyContinue
     if ($pContent -notmatch "M1K3-MultiSuite") {
         $bak = Backup-M1K3Target -Path $targetProf
         $hook = @"
