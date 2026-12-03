@@ -11,7 +11,7 @@ Write-Host "=== M1K3-MultiSuite Windows Bootstrap (Stage: $Stage) ===" -Foregrou
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
     Write-Host "[1/3] Installiere Git via winget..." -ForegroundColor Yellow
     try {
-        winget install --id Git.Git -e --silent --accept-package-agreements --accept-source-agreements | Out-Null
+        winget install --id Git.Git -e --scope user --silent --accept-package-agreements --accept-source-agreements | Out-Null
         $env:PATH = "$env:ProgramFiles\Git\cmd;$env:LOCALAPPDATA\Programs\Git\cmd;$env:PATH"
     } catch {}
 }
