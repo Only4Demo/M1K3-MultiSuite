@@ -139,7 +139,8 @@ if (-not $isAdmin) {
     Write-M1K3Log -Level "WARN" -Stage "Nice4Have" -Module "openssh-server" -Action "SKIP" -Target "openssh-server" -PkgSource "windows-capability" -Message "Uebersprungen (Administrator-Rechte erforderlich)"
 } else {
 Write-Host "[SETUP] Pruefe/Installiere & starte OpenSSH-Server..." -ForegroundColor Cyan
-(isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)$sshdSvc = Get-Service sshd -ErrorAction SilentlyContinue
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+    $sshdSvc = Get-Service sshd -ErrorAction SilentlyContinue
 
 if (-not $isAdmin -and (Get-Command gsudo -ErrorAction SilentlyContinue)) {
     Write-Host "[SETUP] Eskaliere OpenSSH-Server-Start/Setup per gsudo..." -ForegroundColor Cyan
