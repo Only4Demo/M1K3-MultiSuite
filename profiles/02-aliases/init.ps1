@@ -70,6 +70,7 @@ if (Get-Command trip -ErrorAction SilentlyContinue) {
 }
 
 function reload {
+    Remove-Item Env:M1K3_AUTOSTART_DONE -ErrorAction SilentlyContinue
     $env:M1K3_MS_AUTOSTARTED = $null
     . $PROFILE
     Write-Host "[OK] PowerShell-Profil neu geladen." -ForegroundColor Green
