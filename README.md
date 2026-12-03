@@ -131,7 +131,7 @@ M1K3-MultiSuite/
 │   ├── 04-completion/init.sh/.ps1# Fzf-, Zoxide- & PSReadLine-Autovervollständigung
 │   └── 05-autostart/init.sh/.ps1 # Interaktiver Startablauf (btop -> fastfetch -> Prompt)
 ├── assets/
-│   └── themes/                   # Einheitliche Oh-My-Posh-Themes über alle Betriebssysteme     # Einheitliches Oh-My-Posh-Theme über alle Betriebssysteme
+│   └── themes/                   # Einheitliche Oh-My-Posh-Themes über alle Betriebssysteme
 └── logs/                         # Laufzeit-Logs (*.jsonl, *.log), Backups & <HOSTNAME>_state.json
 ```
 
