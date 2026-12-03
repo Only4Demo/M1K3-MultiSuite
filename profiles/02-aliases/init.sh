@@ -32,7 +32,7 @@ m1k3-logs() {
     ls -lh "${M1K3_MS_ROOT}/logs/"
 }
 
-m1k3-doctor / m1k3-test() {
+m1k3-doctor / m1k3-test / m1k3-net / m1k3-bench / m1k3-matrix() {
     echo "=== M1K3-MultiSuite Health-Check ==="
     echo "Root:      ${M1K3_MS_ROOT:-NICHT GESETZT}"
     echo "Shell:     ${SHELL:-unknown}"
@@ -246,4 +246,66 @@ m1k3-test() {
         printf "\033[48;2;%s;%s;%sm \033[0m" "$r" "$g" "$b"
     done
     printf "\n\033[1;32m  macOS   Linux   Windows   Git   Folder   Admin   Ready\033[0m\n\n"
+}
+
+m1k3-net() {
+    printf "\n\033[1;36m=== M1K3 Netzwerk-Steckbrief (%s) ===\033[0m\n" "$(hostname)"
+    if [[ "$(uname -s)" == "Darwin" ]]; then
+        printf "\033[1;33mLokale IPs:\033[0m  %s\n" "$(ifconfig | awk '/inet / && $2 != "127.0.0.1" {printf "%s ", $2}')"
+        printf "\033[1;33mGateway:\033[0m     %s\n" "$(route -n get default 2>/dev/null | awk '/gateway:/ {print $2}')"
+        printf "\033[1;33mDNS-Server:\033[0m  %s\n" "$(scutil --dns 2>/dev/null | awk '/nameserver\[[0-9]+\]/ {print $3}' | sort -u | tr '\n' ' ')"
+    else
+        printf "\033[1;33mLokale IPs:\033[0m  %s\n" "$(hostname -I 2>/dev/null || ip -4 -o addr show scope global | awk '{print $4}' | tr '\n' ' ')"
+        printf "\033[1;33mGateway:\033[0m     %s\n" "$(ip route 2>/dev/null | awk '/default/ {print $3; exit}')"
+        printf "\033[1;33mDNS-Server:\033[0m  %s\n" "$(awk '/^nameserver/ {print $2}' /etc/resolv.conf 2>/dev/null | tr '\n' ' ')"
+    fi
+    printf "\033[1;33mPublic IP:\033[0m   %s\n" "$(curl -fsSL --max-time 3 https://ipinfo.io 2>/dev/null | tr -d '\n' | sed -E 's/.*"ip": *"([^"]+)".*"org": *"([^"]+)".*/\1 (\2)/' || echo 'offline')"
+    printf "\033[1;33mOpen Ports:\033[0m  "
+    if command -v ss >/dev/null 2>&1; then ss -tlnH 2>/dev/null | awk '{print $4}' | sed 's/.*://' | sort -nu | tr '\n' ' '
+    elif command -v lsof >/dev/null 2>&1; then lsof -iTCP -sTCP:LISTEN -nP 2>/dev/null | awk 'NR>1 {print $9}' | sed 's/.*://' | sort -nu | tr '\n' ' '; fi
+    printf "\n\n"
+}
+
+m1k3-bench() {
+    printf "\n\033[1;36m=== M1K3 Quick-Benchmark (%s) ===\033[0m\n" "$(hostname)"
+    local t0 t1 tmpf dl_bps
+    t0=$(python3 -c 'import time; print(int(time.time()*1000))')
+    "${SHELL:-/bin/sh}" -i -c 'exit' >/dev/null 2>&1 || true
+    t1=$(python3 -c 'import time; print(int(time.time()*1000))')
+    printf "\033[1;33mShell-Start:\033[0m  %s ms\n" "$((t1 - t0))"
+    tmpf="$(mktemp /tmp/m1k3_bench.XXXXXX)"
+    t0=$(python3 -c 'import time; print(time.time())')
+    dd if=/dev/zero of="$tmpf" bs=1048576 count=64 >/dev/null 2>&1
+    t1=$(python3 -c 'import time; print(time.time())'); rm -f "$tmpf"
+    python3 -c "dt=max(float('$t1')-float('$t0'),0.001); print(f'\033[1;33mDisk-Write:\033[0m   {64/dt:.1f} MB/s (64 MB)')"
+    t0=$(python3 -c 'import time; print(int(time.time()*1000))')
+    python3 -c 'import socket; socket.gethostbyname("github.com")' 2>/dev/null || true
+    t1=$(python3 -c 'import time; print(int(time.time()*1000))')
+    printf "\033[1;33mDNS-Lookup:\033[0m   %s ms (github.com)\n" "$((t1 - t0))"
+    dl_bps=$(curl -fsSL --max-time 6 -o /dev/null -w '%{speed_download}' 'https://cloudflare.com' 2>/dev/null || echo 0)
+    python3 -c "mb=(float('$dl_bps')*8)/1e6; print(f'\033[1;33mInternet-DL:\033[0m  {mb:.1f} Mbit/s\n')"
+}
+
+m1k3-matrix() {
+    command -v cmatrix >/dev/null 2>&1 && { cmatrix -b -C green; return; }
+    python3 -c '
+import random, shutil, sys, time
+c = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%&*"
+cols, rows = shutil.get_terminal_size((80, 24))
+d = [random.randint(0, rows) for _ in range(cols)]
+sys.stdout.write("\033[?25l\033[2J")
+try:
+    while True:
+        o = []
+        for x in range(cols):
+            y = d[x]
+            if 1 <= y <= rows: o.append(f"\033[{y};{x+1}H\033[1;97m{random.choice(c)}")
+            if 1 <= y-1 <= rows: o.append(f"\033[{y-1};{x+1}H\033[0;32m{random.choice(c)}")
+            t = y - random.randint(6, 14)
+            if 1 <= t <= rows: o.append(f"\033[{t};{x+1}H ")
+            d[x] = 1 if y > rows + random.randint(2, 10) else y + 1
+        sys.stdout.write("".join(o)); sys.stdout.flush(); time.sleep(0.05)
+except KeyboardInterrupt: pass
+finally: sys.stdout.write("\033[0m\033[?25h\033[2J\033[H"); sys.stdout.flush()
+'
 }

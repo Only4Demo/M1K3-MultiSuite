@@ -145,6 +145,10 @@ M1K3-MultiSuite/
 | **`m1k3-update`** | Aktualisiert die M1K3-MultiSuite per `git pull` auf den neuesten Stand |
 | **`m1k3-doctor`** | Prüft alle installierten Suite-Werkzeuge und Pfade auf Verfügbarkeit |
 | **`m1k3-test`** | Zeigt die 256-Farben-ANSI-Matrix (`000`–`255`), TrueColor-Balken und Nerd-Font-Icons im Terminal |
+
+| **`m1k3-net`** | Kompaktes Netzwerk-Dashboard (lokale IPs, Gateway, DNS, Public IP & lauschende Ports) |
+| **`m1k3-bench`** | Misst Shell-Startzeit, Disk-Write-Speed, DNS-Latenz und Internet-Downloadrate |
+| **`m1k3-matrix`** | Oldschool ANSI-Matrix-Regen direkt im Terminal (ohne Zusatzpakete, Beenden mit `Strg+C`) |
 | **`upall`** | Aktualisiert alle System- und Paketmanager-Pakete (`brew`, `port`, `apt`, `dnf`, `urpmi`, `pacman`, `winget`) |
 | **`reload`** | Lädt das Shell-Profil (`~/.zshrc`, `~/.bashrc` oder `$PROFILE`) sofort neu |
 | **`lt` / `lta`** | Baumansicht des aktuellen Verzeichnisses mit Icons (`eza --tree`) |

@@ -29,7 +29,7 @@ function m1k3-logs {
     Get-ChildItem -Path (Join-Path $env:M1K3_MS_ROOT "logs") | Sort-Object LastWriteTime -Descending
 }
 
-function m1k3-doctor / m1k3-test {
+function m1k3-doctor / m1k3-test / m1k3-net / m1k3-bench / m1k3-matrix {
     Write-Host "=== M1K3-MultiSuite Health-Check ===" -ForegroundColor Cyan
     Write-Host "Root:      $($env:M1K3_MS_ROOT)"
     Write-Host "PS-Ver:    $($PSVersionTable.PSVersion)"
@@ -171,4 +171,60 @@ function m1k3-test {
         Write-Host -NoNewline "$e[48;2;${r};${g};${b}m $e[0m"
     }
     Write-Host "`n  macOS   Linux   Windows   Git   Folder   Admin   Ready`n" -ForegroundColor Green
+}
+
+function m1k3-net {
+    Write-Host "`n=== M1K3 Netzwerk-Steckbrief ($env:COMPUTERNAME) ===" -ForegroundColor Cyan
+    $ips = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -ne "127.0.0.1" -and $_.PrefixOrigin -ne "WellKnown" }).IPAddress -join " "
+    $gw  = (Get-NetRoute -DestinationPrefix "0.0.0.0/0" -ErrorAction SilentlyContinue | Select-Object -First 1).NextHop
+    $dns = (Get-DnsClientServerAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.ServerAddresses }).ServerAddresses | Select-Object -Unique
+    Write-Host "Lokale IPs:  $ips" -ForegroundColor Yellow
+    Write-Host "Gateway:     $gw" -ForegroundColor Yellow
+    Write-Host "DNS-Server:  $($dns -join ' ')" -ForegroundColor Yellow
+    try {
+        $pub = Invoke-RestMethod -Uri "https://ipinfo.io" -TimeoutSec 3 -ErrorAction Stop
+        Write-Host "Public IP:   $($pub.ip) ($($pub.org))" -ForegroundColor Yellow
+    } catch { Write-Host "Public IP:   offline" -ForegroundColor Yellow }
+    $ports = (Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue).LocalPort | Sort-Object -Unique
+    Write-Host "Open Ports:  $($ports -join ' ')`n" -ForegroundColor Yellow
+}
+
+function m1k3-bench {
+    Write-Host "`n=== M1K3 Quick-Benchmark ($env:COMPUTERNAME) ===" -ForegroundColor Cyan
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    pwsh -NoLogo -Command "exit" *> $null
+    $sw.Stop()
+    Write-Host "Shell-Start:  $($sw.ElapsedMilliseconds) ms" -ForegroundColor Yellow
+    $tmp = Join-Path $env:TEMP "m1k3_bench_$(Get-Random).bin"
+    $sw.Restart(); [System.IO.File]::WriteAllBytes($tmp, (New-Object byte[] (64MB))); $sw.Stop()
+    Remove-Item $tmp -Force -ErrorAction SilentlyContinue
+    Write-Host "Disk-Write:   $([math]::Round(64 / [math]::Max($sw.Elapsed.TotalSeconds, 0.001), 1)) MB/s (64 MB)" -ForegroundColor Yellow
+    $sw.Restart(); [System.Net.Dns]::GetHostAddresses("github.com") | Out-Null; $sw.Stop()
+    Write-Host "DNS-Lookup:   $($sw.ElapsedMilliseconds) ms (github.com)" -ForegroundColor Yellow
+    try {
+        $sw.Restart(); $null = Invoke-WebRequest -Uri "https://cloudflare.com" -UseBasicParsing -TimeoutSec 6; $sw.Stop()
+        Write-Host "Internet-DL:  $([math]::Round((10 * 8) / [math]::Max($sw.Elapsed.TotalSeconds, 0.001), 1)) Mbit/s`n" -ForegroundColor Yellow
+    } catch { Write-Host "Internet-DL:  n/a`n" -ForegroundColor Yellow }
+}
+
+function m1k3-matrix {
+    if (Get-Command cmatrix -ErrorAction SilentlyContinue) { cmatrix -b -C green; return }
+    $e = [char]27; $chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%&*".ToCharArray(); $rng = [System.Random]::new()
+    try {
+        [Console]::CursorVisible = $false; Clear-Host
+        $cols = [Console]::WindowWidth; $rows = [Console]::WindowHeight
+        $drops = for ($i = 0; $i -lt $cols; $i++) { $rng.Next(1, $rows) }
+        while ($true) {
+            $sb = [System.Text.StringBuilder]::new()
+            for ($x = 0; $x -lt $cols; $x++) {
+                $y = $drops[$x]
+                if ($y -ge 1 -and $y -le $rows) { $null = $sb.Append("$e[${y};$($x+1)H$e[1;97m$($chars[$rng.Next($chars.Length)])") }
+                if (($y - 1) -ge 1 -and ($y - 1) -le $rows) { $null = $sb.Append("$e[$($y-1);$($x+1)H$e[0;32m$($chars[$rng.Next($chars.Length)])") }
+                $tail = $y - $rng.Next(6, 14)
+                if ($tail -ge 1 -and $tail -le $rows) { $null = $sb.Append("$e[${tail};$($x+1)H ") }
+                $drops[$x] = if ($y -gt ($rows + $rng.Next(2, 10))) { 1 } else { $y + 1 }
+            }
+            [Console]::Write($sb.ToString()); Start-Sleep -Milliseconds 50
+        }
+    } finally { [Console]::Write("$e[0m"); [Console]::CursorVisible = $true; Clear-Host }
 }
