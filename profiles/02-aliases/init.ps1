@@ -295,25 +295,11 @@ function m1k3-ssh {
 function m1k3-weather {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$City)
     $loc = if ($City) { ($City -join "+") } else { "Muenchen" }
-    $u1 = "https://" + "wttr.in/${loc}?format=3&lang=de"
-    $res = (& curl.exe -fsSL --ssl-no-revoke -A "curl/8.0" --max-time 6 $u1 2>$null) -join "`n"
+    $u1 = 'https://' + 'wttr.in/' + $loc + '?format=3&lang=de'
+    $res = (& curl.exe -sL --ssl-no-revoke --max-time 6 "$u1" 2>$null) -join "`n"
     if ($res -and $res -notmatch "Unknown" -and $res -notmatch "<html") {
         Write-Host $res.Trim()
         return
-    }
-    $u2 = "https://" + "://open-meteo.com{loc}&count=1&language=de"
-    $geoRaw = (& curl.exe -fsSL --ssl-no-revoke --max-time 6 $u2 2>$null) -join "`n"
-    if ($geoRaw) {
-        try {
-            $r = ($geoRaw | ConvertFrom-Json).results[0]
-            if ($r) {
-                $u3 = "https://" + "://open-meteo.com"
-                $wRaw = (& curl.exe -fsSL --ssl-no-revoke --max-time 6 $u3 2>$null) -join "`n"
-                $w = ($wRaw | ConvertFrom-Json).current_weather
-                Write-Host "$($r.name): $($w.temperature)°C, Wind $($w.windspeed) km/h"
-                return
-            }
-        } catch {}
     }
     Write-Host "Wetterdaten nicht erreichbar." -ForegroundColor Yellow
 }
@@ -322,6 +308,6 @@ function m1k3-qr {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Text)
     if (-not $Text) { Write-Host "Verwendung: m1k3-qr <Text oder URL>" -ForegroundColor Yellow; return }
     $encoded = ($Text -join "+")
-    $u = "https://" + "qrenco.de/$encoded"
-    & curl.exe -fsSLg --ssl-no-revoke -A "curl/8.0" --max-time 6 $u
+    $u = 'https://' + 'qrenco.de/' + $encoded
+    & curl.exe -sLg --ssl-no-revoke --max-time 6 "$u"
 }
