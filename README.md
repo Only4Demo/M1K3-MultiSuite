@@ -177,7 +177,7 @@ C:\Dev\M1K3-MultiSuite\install.ps1 -RollbackPlan
 C:\Dev\M1K3-MultiSuite\install.ps1 -RollbackPlan -RollbackScope LegacyNAS
 ```
 
-### Gezielten oder vollständigen Rückbau ausführen
+### Gezielten oder vollständigen Rückbau ausführen (Stufen oder einzelne Apps)
 ```bash
 # macOS / Linux (all | last | Must2Have | Nice4Have | AddonApps | LegacyNAS | <Paketname>)
 ~/M1K3-MultiSuite/install.sh --rollback Nice4Have
