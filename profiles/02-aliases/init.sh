@@ -127,21 +127,25 @@ PYS
 
 m1k3-weather() {
     local city="${*:-Muenchen}"
-    local q
+    local q out geo lat lon name temp wind
     q=$(printf "%s" "$city" | tr ' ' '+')
-    local out
-    out=$(command curl -fsSL -A "curl/8.0" --max-time 6 "https://wttr.in{q}?format=3&lang=de" 2>/dev/null)
+    local u1="https://"
+    u1="${u1}wttr.in/${q}?format=3&lang=de"
+    out=$(command curl -fsSL -A "curl/8.0" --max-time 6 "$u1" 2>/dev/null)
     if [[ -n "$out" && "$out" != *"Unknown"* && "$out" != *"<html"* ]]; then
         printf "%s\n" "$out"
         return 0
     fi
-    local geo lat lon name temp wind
-    geo=$(command curl -fsSL --max-time 6 "https://open-meteo.com{q}&count=1&language=de" 2>/dev/null)
+    local u2="https://"
+    u2="${u2}://open-meteo.com{q}&count=1&language=de"
+    geo=$(command curl -fsSL --max-time 6 "$u2" 2>/dev/null)
     lat=$(printf "%s" "$geo" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["results"][0]["latitude"])' 2>/dev/null)
     lon=$(printf "%s" "$geo" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["results"][0]["longitude"])' 2>/dev/null)
     name=$(printf "%s" "$geo" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["results"][0]["name"])' 2>/dev/null)
     if [[ -n "$lat" && -n "$lon" ]]; then
-        out=$(command curl -fsSL --max-time 6 "https://open-meteo.com{lat}&longitude=${lon}&current_weather=true" 2>/dev/null)
+        local u3="https://"
+        u3="${u3}://open-meteo.com{lat}&longitude=${lon}&current_weather=true"
+        out=$(command curl -fsSL --max-time 6 "$u3" 2>/dev/null)
         temp=$(printf "%s" "$out" | python3 -c 'import json,sys; print(json.load(sys.stdin)["current_weather"]["temperature"])' 2>/dev/null)
         wind=$(printf "%s" "$out" | python3 -c 'import json,sys; print(json.load(sys.stdin)["current_weather"]["windspeed"])' 2>/dev/null)
         [[ -n "$temp" ]] && printf "%s: %s°C, Wind %s km/h\n" "$name" "$temp" "$wind" && return 0
@@ -155,7 +159,9 @@ m1k3-qr() {
         qrencode -t UTF8 "$*"
         return 0
     fi
-    local q
+    local q u
     q=$(printf "%s" "$*" | tr ' ' '+')
-    command curl -fsSLg -A "curl/8.0" --max-time 6 "https://qrenco.de{q}"
+    u="https://"
+    u="${u}qrenco.de/${q}"
+    command curl -fsSLg -A "curl/8.0" --max-time 6 "$u"
 }
