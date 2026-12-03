@@ -12,6 +12,30 @@ Plattformübergreifende Terminal-, Shell- und System-Setup-Suite für **macOS** 
 
 ---
 
+## Terminal-Vorschau (`btop` -> `fastfetch` -> M1K3-Prompt)
+
+Nach jedem interaktiven Login startet zunächst **`btop`**. Sobald `btop` mit `q` beendet wird, erscheint die Systemübersicht über **`fastfetch`** gefolgt vom einheitlichen **Oh-My-Posh-Prompt**:
+
+```text
+                     ..'          iministrator@M1K3M4ProMax
+                 ,xNMM.           -------------------------
+               .OMMMMo            OS: macOS 27.2.1 (26B131) arm64
+               lMM"               Host: MacBook Pro (M4 Pro / Max)
+     .;loddo:.  .olloddol;.       Kernel: Darwin 27.2.0
+   cKMMMMMMMMMMNWMMMMMMMMMM0:     Packages: 84 (brew), 12 (brew-cask)
+ .KMMMMMMMMMMMMMMMMMMMMMMMWd.     Shell: zsh 5.9
+ XMMMMMMMMMMMMMMMMMMMMMMMX.       Terminal: Apple Terminal / Kitty / Ghostty
+;MMMMMMMMMMMMMMMMMMMMMMMM:        CPU: Apple M4 Max
+:MMMMMMMMMMMMMMMMMMMMMMMM:        Memory: 11.40 GiB / 64.00 GiB (18%)
+.MMMMMMMMMMMMMMMMMMMMMMMMX.       Local IP (en0): 192.168.113.139/24
+ kMMMMMMMMMMMMMMMMMMMMMMMMWd.     Locale: de_DE.UTF-8
+
+   iministrator@M1K3M4ProMax   M1K3-MultiSuite   main ≡            124ms
+❯
+```
+
+---
+
 ## 1. Erste Schritte (Zero-Touch Bootstrap)
 
 Auf einem frischen oder neu aufgesetzten System genügt ein einziger Befehl. Der Bootstrapper installiert bei Bedarf automatisch `git`, klont das Repository und startet den schnellen Basis-Rollout (`Must2Have`).
