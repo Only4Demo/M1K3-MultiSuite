@@ -70,7 +70,13 @@ if ($Rollback) {
     $removedIds = @()
     foreach ($entry in $toRemove) {
         Write-Host "[ROLLBACK] ($($entry.stage)/$($entry.id)) -> $($entry.rollback_cmd)" -ForegroundColor Yellow
-        Invoke-Expression $entry.rollback_cmd
+        $cmdToRun = $entry.rollback_cmd
+            if ($cmdToRun -match "Docker\.DockerDesktop" -and $cmdToRun -notmatch "--override") {
+                $cmdToRun = 'winget uninstall --id Docker.DockerDesktop --exact --silent --accept-source-agreements --override "uninstall --quiet"'
+            } elseif ($cmdToRun -match "Insecure\.Nmap" -and $cmdToRun -notmatch "uninstall\.exe") {
+                $cmdToRun = '$un = @("$env:ProgramFiles\Nmap\uninstall.exe", "${env:ProgramFiles(x86)}\Nmap\uninstall.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1; if ($un) { Start-Process -FilePath $un -ArgumentList "/S" -Wait } else { winget uninstall --id Insecure.Nmap --exact --silent --accept-source-agreements --override "/S" }'
+            }
+            Invoke-Expression $cmdToRun
         if ($LASTEXITCODE -eq 0 -or $null -eq $LASTEXITCODE) { $removedIds += $entry.id }
     }
     $state.installed_items = @($items | Where-Object { $removedIds -notcontains $_.id })
