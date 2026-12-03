@@ -148,7 +148,15 @@ if ($sshCap -and $sshCap.State -ne "Installed") {
 } elseif ($sshCap -and $sshCap.State -eq "Installed") {
     Start-Service sshd -ErrorAction SilentlyContinue
     Set-Service -Name sshd -StartupType Automatic -ErrorAction SilentlyContinue
-    Write-M1K3Log -Level "INFO" -Stage "Nice4Have" -Module "openssh-server" -Action "CHECK" -Target "openssh-server" -PkgSource "windows-capability" -Message "Bereits installiert (sshd aktiv)"
+    if (-not (Get-NetFirewallRule -Name "OpenSSH-Server-In-TCP" -ErrorAction SilentlyContinue)) {
+        New-NetFirewallRule -Name "OpenSSH-Server-In-TCP" -DisplayName "OpenSSH Server (sshd)" -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22 -ErrorAction SilentlyContinue | Out-Null
+    }
+    $svc = Get-Service sshd -ErrorAction SilentlyContinue
+    if ($svc -and $svc.Status -eq "Running") {
+        Write-M1K3Log -Level "INFO" -Stage "Nice4Have" -Module "openssh-server" -Action "CHECK" -Target "openssh-server" -PkgSource "windows-capability" -Message "Bereits installiert (sshd aktiv & Automatic)"
+    } else {
+        Write-M1K3Log -Level "WARN" -Stage "Nice4Have" -Module "openssh-server" -Action "CHECK" -Target "openssh-server" -PkgSource "windows-capability" -Message "Installiert, aber sshd konnte nicht gestartet werden (Admin-Terminal erforderlich)"
+    }
 }
 }
 }
