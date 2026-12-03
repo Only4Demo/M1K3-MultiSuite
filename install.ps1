@@ -238,6 +238,7 @@ if ($wtSettings) {
         $wtJson | Add-Member -NotePropertyName "initialCols" -NotePropertyValue 112 -Force
         $wtJson | Add-Member -NotePropertyName "initialRows" -NotePropertyValue 32 -Force
         $wtJson | Add-Member -NotePropertyName "startOnUserLogin" -NotePropertyValue $true -Force
+        $wtJson | Add-Member -NotePropertyName "centerOnLaunch" -NotePropertyValue $true -Force
         foreach ($p in $wtJson.profiles.list) {
             if ((Get-M1K3Prop $p "name") -match "PowerShell" -or (Get-M1K3Prop $p "source") -match "Powershell" -or (Get-M1K3Prop $p "commandline") -match "pwsh|powershell") {
                 $exe = if ((Get-M1K3Prop $p "source") -match "PowershellCore" -or (Get-M1K3Prop $p "name") -eq "PowerShell") { "pwsh.exe" } else { "powershell.exe" }
