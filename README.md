@@ -111,6 +111,8 @@ curl -fsSL https://://githubusercontent.com/Only4Demo/M1K3-MultiSuite/main/boots
 * **Windows:** `C:\Dev\M1K3-MultiSuite\install.ps1 -App openssh-server`
 
 > **Windows Terminal Automatik:** Bei der Windows-Einrichtung wird Windows Terminal automatisch auf **PowerShell 7.x (`pwsh.exe`)**, **112 × 32 Zeichen**, **zentrierten Start** sowie **Autostart bei Anmeldung** konfiguriert.
+>
+> **SSH-Erlebnis (Windows & Unix):** Eingehende SSH-Verbindungen starten automatisch in PowerShell 7 (`DefaultShell`), führen **`btop` -> `fastfetch`** aus und blenden die Befehls-Ladezeit im Prompt automatisch aus.
 
 ---
 
@@ -138,8 +140,8 @@ M1K3-MultiSuite/
 │   ├── 03-prompt/init.sh / .ps1  # Oh-My-Posh-Initialisierung & Theme-Anbindung
 │   ├── 04-completion/init.sh/.ps1# Fzf-, Zoxide- & PSReadLine-Autovervollständigung
 │   └── 05-autostart/init.sh/.ps1 # Interaktiver Startablauf (btop -> fastfetch -> Prompt)
-├── themes/
-│   └── m1k3-default.omp.json     # Einheitliches Oh-My-Posh-Theme über alle Betriebssysteme
+├── assets/
+│   └── themes/                   # Einheitliche Oh-My-Posh-Themes über alle Betriebssysteme     # Einheitliches Oh-My-Posh-Theme über alle Betriebssysteme
 └── logs/                         # Laufzeit-Logs (*.jsonl, *.log), Backups & <HOSTNAME>_state.json
 ```
 
