@@ -5,6 +5,7 @@ M1K3_MS_ROOT="$(cd "$(dirname "${BASH_SOURCE}")" && pwd)"
 export M1K3_MS_ROOT
 
 STAGE="Must2Have"
+APP_FILTER=""
 ROLLBACK_FILE=""
 ROLLBACK_PLAN=""
 

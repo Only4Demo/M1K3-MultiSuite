@@ -2,6 +2,7 @@
 param(
     [ValidateSet("Must2Have", "Nice4Have", "Nice2Have", "AddonApps", "all")]
     [string]$Stage = "Must2Have",
+    [string]$App = "",
     [switch]$Rollback,
     [switch]$RollbackPlan,
     [string]$RollbackScope = "all",
@@ -99,9 +100,9 @@ Write-M1K3Log -Level "INFO" -Stage $Stage -Module "installer" -Action "START" -T
     -Message "Starte Deployment auf $($script:M1K3_MS_OsInfo.distro) ($($script:M1K3_MS_OsInfo.build))"
 
 $manifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot "config\manifest.json") -Raw | ConvertFrom-Json
-$stagesToRun = if ($Stage -in @("AddonApps", "all")) { @("Must2Have", "Nice4Have", "AddonApps") } elseif ($Stage -in @("Nice4Have", "Nice2Have")) { @("Must2Have", "Nice4Have") } else { @("Must2Have") }
+$stagesToRun = if ($App -or $Stage -in @("AddonApps", "all")) { @("Must2Have", "Nice4Have", "AddonApps") } elseif ($Stage -in @("Nice4Have", "Nice2Have")) { @("Must2Have", "Nice4Have") } else { @("Must2Have") }
 
-if ($Stage -in @("AddonApps", "all")) {
+if ((-not $App -and $Stage -in @("AddonApps", "all")) -or $App -eq "docker-desktop") {
     $wslOk = $false
     try {
         wsl.exe --status *> $null
@@ -121,11 +122,12 @@ if ($Stage -in @("AddonApps", "all")) {
 foreach ($st in $stagesToRun) {
     foreach ($pkg in $manifest.$st) {
         if ($pkg.name -eq "webmin") { continue }
+        if ($App -and $pkg.name -ne $App) { continue }
         Install-M1K3Package -Stage $st -Name $pkg.name -Cmd (Get-M1K3Prop $pkg "cmd") -WingetId (Get-M1K3Prop $pkg "winget")
     }
 }
 
-if ($Stage -in @("Nice4Have", "Nice2Have", "AddonApps", "all")) {
+if ((-not $App -and $Stage -in @("Nice4Have", "Nice2Have", "AddonApps", "all")) -or $App -eq "openssh-server") {
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin) {
     Write-M1K3Log -Level "WARN" -Stage "Nice4Have" -Module "openssh-server" -Action "SKIP" -Target "openssh-server" -PkgSource "windows-capability" -Message "Uebersprungen (Administrator-Rechte erforderlich)"
