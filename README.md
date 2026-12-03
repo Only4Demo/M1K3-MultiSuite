@@ -1,6 +1,121 @@
 # M1K3-MultiSuite
 
-Modulare Cross-Platform-Suite (**macOS, Linux, Windows**) zur standardisierten Einrichtung von Terminal- und Systemumgebungen (inklusive `help-m1k3`, `mosh`, `webmin`, `upall`, `m1k3-doctor`, `lt`/`lta`).
+Plattformübergreifende Terminal-, Shell- und System-Setup-Suite für **macOS** (Homebrew & MacPorts), **Linux** (Debian, Ubuntu, Linux Mint, Kali, Mageia, Arch) und **Windows** (Windows 10/11, PowerShell 5.1 & PowerShell 7).
 
-## Übersicht & Dokumentation
-Das aktualisierte Repository deckt die Ausbaustufen **Must2Have**, **Nice4Have** sowie **AddonApps** ab und strukturiert die Konfiguration in die Kernbausteine `01-core` bis `05-autostart`.
+---
+
+## 1. Erste Schritte (Zero-Touch Bootstrap)
+
+Auf einem frischen oder neu aufgesetzten System genügt ein einziger Befehl. Der Bootstrapper installiert bei Bedarf automatisch `git`, klont das Repository und startet den schnellen Basis-Rollout (`Must2Have`).
+
+### Windows (PowerShell)
+```powershell
+irm https://githubusercontent.com | iex
+```
+
+### macOS & Linux (Bash / Zsh)
+```bash
+curl -fsSL https://githubusercontent.com | bash
+```
+*(Optional mit direkter Ausbaustufe: `... | bash -s -- Nice4Have` oder `... | bash -s -- all`)*
+
+> **Wichtig nach dem ersten Durchlauf:** Terminal-App einmal komplett neu starten (oder `reload` ausführen), damit die **CaskaydiaCove Nerd Font Mono**, das **Oh-My-Posh-Prompt** sowie der Autostart (`btop` -> `fastfetch`) aktiv werden.
+
+---
+
+## 2. Ausbaustufen (`Stage`)
+
+| Stufe | Beschreibung | Enthaltene Werkzeuge (Auszug) |
+| :--- | :--- | :--- |
+| **`Must2Have`** | Schnelle Basis-Umgebung *(Standard beim Bootstrap)* | Oh My Posh, CaskaydiaCove Nerd Font Mono, `btop`, `fastfetch`, `eza`, `mosh`, `kitty` *(Unix)*, PowerShell 7 *(Windows)*, Google Chrome |
+| **`Nice4Have`** | Erweiterte CLI-, Admin- & Netzwerk-Tools | `bat`, `ripgrep`, `fd`, `zoxide`, `fzf`, `yazi`, `mc`, `lazygit`, `git-delta`, `jq`, `yq`, `tealdeer`, `trippy` *(inkl. GeoLite2-City)*, `doggo`, `xh`, `gping`, `nmap`, `7zip`, `iperf3`, `gsudo` *(Win)*, `webmin` *(Linux)* |
+| **`AddonApps`** | Grafische Arbeitsplatz- & Analyse-Apps | Wireshark *(inkl. ChmodBPF auf macOS)*, VLC, VS Code, Docker Desktop *(inkl. WSL2-Check auf Win)*, Bitwarden, Obsidian, Signal, PowerToys, WinSCP, mRemoteNG, WizTree, Everything, LibreOffice |
+| **`all`** | Komplett-Rollout über alle drei Stufen | `Must2Have` + `Nice4Have` + `AddonApps` |
+
+### Einzelne Stufen nachträglich ausführen
+* **macOS / Linux:**
+  ```bash
+  ~/M1K3-MultiSuite/install.sh --stage Nice4Have
+  ~/M1K3-MultiSuite/install.sh --stage AddonApps
+  ~/M1K3-MultiSuite/install.sh --stage all
+  ```
+* **Windows (PowerShell):**
+  ```powershell
+  C:\Dev\M1K3-MultiSuite\install.ps1 -Stage Nice4Have
+  C:\Dev\M1K3-MultiSuite\install.ps1 -Stage AddonApps
+  C:\Dev\M1K3-MultiSuite\install.ps1 -Stage all
+  ```
+
+---
+
+## 3. Verzeichnis- & Dateistruktur
+
+```text
+M1K3-MultiSuite/
+├── bootstrap.sh                  # Zero-Touch-Installer für Linux & macOS (Standard: Must2Have)
+├── bootstrap.ps1                 # Zero-Touch-Installer für Windows (Standard: Must2Have)
+├── install.sh                    # Haupt-Installer & Rollback-Steuerung für Unix (macOS/Linux)
+├── install.ps1                   # Haupt-Installer & Rollback-Steuerung für Windows
+├── README.md                     # Dokumentation & Schnellstart
+├── config/
+│   └── manifest.json             # Zentrale Paket-Matrix (winget, brew, port, apt, dnf, urpmi, pacman)
+├── core/
+│   ├── logger.sh / logger.ps1    # Strukturiertes JSONL- & Text-Logging + Backup-Verwaltung
+│   ├── pkg-manager.sh / .ps1     # Plattformübergreifende Paket-Installation & Vorab-Checks
+│   ├── state_manager.py          # Zentrale State-Verwaltung (<HOSTNAME>_state.json) & Rollback-Engine
+│   ├── migrate_state.py          # Migration alter NAS-.txt-Logs & .jsonl-Logs in den zentralen State
+│   └── trippy-geodb.py           # Automatischer Download & Konfiguration der GeoLite2-City-Datenbank
+├── profiles/                     # 5-Bausteine-Shell-Architektur (Bash, Zsh & PowerShell)
+│   ├── load-all.sh / .ps1        # Zentraler Loader für alle 5 Bausteine
+│   ├── 01-core/init.sh / .ps1    # PATH, Editor, Basis-Umgebung & WinGet-Links
+│   ├── 02-aliases/init.sh / .ps1 # Power-User-Aliase & Funktionen (help-m1k3, upall, m1k3-update, trippy, ...)
+│   ├── 03-prompt/init.sh / .ps1  # Oh-My-Posh-Initialisierung & Theme-Anbindung
+│   ├── 04-completion/init.sh/.ps1# Fzf-, Zoxide- & PSReadLine-Autovervollständigung
+│   └── 05-autostart/init.sh/.ps1 # Interaktiver Startablauf (btop -> fastfetch -> Prompt)
+├── themes/
+│   └── m1k3-default.omp.json     # Einheitliches Oh-My-Posh-Theme über alle Betriebssysteme
+└── logs/                         # Laufzeit-Logs (*.jsonl, *.log), Backups & <HOSTNAME>_state.json
+```
+
+---
+
+## 4. Wichtige Befehle im Alltag
+
+| Befehl | Funktion |
+| :--- | :--- |
+| **`help-m1k3`** | Zeigt das kompakte Befehls-Cheatsheet im Terminal an (optional filterbar: `help-m1k3 netzwerk`) |
+| **`m1k3-update`** | Aktualisiert die M1K3-MultiSuite per `git pull` auf den neuesten Stand |
+| **`m1k3-doctor`** | Prüft alle installierten Suite-Werkzeuge und Pfade auf Verfügbarkeit |
+| **`upall`** | Aktualisiert alle System- und Paketmanager-Pakete (`brew`, `port`, `apt`, `dnf`, `urpmi`, `pacman`, `winget`) |
+| **`reload`** | Lädt das Shell-Profil (`~/.zshrc`, `~/.bashrc` oder `$PROFILE`) sofort neu |
+| **`lt` / `lta`** | Baumansicht des aktuellen Verzeichnisses mit Icons (`eza --tree`) |
+| **`y` / `mc`** | Startet Yazi (mit automatischem `cd` beim Beenden) oder Midnight Commander |
+| **`trippy <host>`** | Visueller MTR-/Traceroute-Monitor mit GeoIP-Standortdaten und Weltkarte (`m`) |
+
+---
+
+## 5. Zentrales Rollback & Legacy-Migration
+
+Jeder Host verwaltet seinen aktuellen Installationszustand in `logs/<HOSTNAME>_state.json`. Vorhandene `.txt`-Logs aus älteren Setup-/Remove-Läufen (`~/Desktop/_Logs`, `~/Schreibtisch/_Logs` oder `M1K3_LEGACY_LOG_DIR`) sowie `.jsonl`-Logs werden automatisch erkannt und zusammengeführt.
+
+### Vorschau anzeigen (ohne Änderungen am System)
+```bash
+# macOS / Linux
+~/M1K3-MultiSuite/install.sh --rollback-plan
+~/M1K3-MultiSuite/install.sh --rollback-plan LegacyNAS
+
+# Windows
+C:\Dev\M1K3-MultiSuite\install.ps1 -RollbackPlan
+C:\Dev\M1K3-MultiSuite\install.ps1 -RollbackPlan -RollbackScope LegacyNAS
+```
+
+### Gezielten oder vollständigen Rückbau ausführen
+```bash
+# macOS / Linux (all | last | Must2Have | Nice4Have | AddonApps | LegacyNAS | <Paketname>)
+~/M1K3-MultiSuite/install.sh --rollback Nice4Have
+~/M1K3-MultiSuite/install.sh --rollback all
+
+# Windows
+C:\Dev\M1K3-MultiSuite\install.ps1 -Rollback -RollbackScope Nice4Have
+C:\Dev\M1K3-MultiSuite\install.ps1 -Rollback -RollbackScope all
+```
