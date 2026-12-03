@@ -296,24 +296,25 @@ function m1k3-weather {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$City)
     $loc = if ($City) { ($City -join "+") } else { "Muenchen" }
     $u1 = "https://" + "wttr.in/${loc}?format=3&lang=de"
-    try {
-        $res = (Invoke-WebRequest -Uri $u1 -UserAgent "curl/8.0" -UseBasicParsing -TimeoutSec 6 -ErrorAction Stop).Content.Trim()
-        if ($res -and $res -notmatch "Unknown" -and $res -notmatch "<html") {
-            Write-Host $res
-            return
-        }
-    } catch {}
-    try {
-        $u2 = "https://" + "://open-meteo.com{loc}&count=1&language=de"
-        $geo = Invoke-RestMethod -Uri $u2 -TimeoutSec 6 -ErrorAction Stop
-        $r = $geo.results[0]
-        if ($r) {
-            $u3 = "https://" + "://open-meteo.com"
-            $w = (Invoke-RestMethod -Uri $u3 -TimeoutSec 6 -ErrorAction Stop).current_weather
-            Write-Host "$($r.name): $($w.temperature)°C, Wind $($w.windspeed) km/h"
-            return
-        }
-    } catch {}
+    $res = (& curl.exe -fsSL -A "curl/8.0" --max-time 6 $u1 2>$null) -join "`n"
+    if ($res -and $res -notmatch "Unknown" -and $res -notmatch "<html") {
+        Write-Host $res.Trim()
+        return
+    }
+    $u2 = "https://" + "://open-meteo.com{loc}&count=1&language=de"
+    $geoRaw = (& curl.exe -fsSL --max-time 6 $u2 2>$null) -join "`n"
+    if ($geoRaw) {
+        try {
+            $r = ($geoRaw | ConvertFrom-Json).results[0]
+            if ($r) {
+                $u3 = "https://" + "://open-meteo.com"
+                $wRaw = (& curl.exe -fsSL --max-time 6 $u3 2>$null) -join "`n"
+                $w = ($wRaw | ConvertFrom-Json).current_weather
+                Write-Host "$($r.name): $($w.temperature)°C, Wind $($w.windspeed) km/h"
+                return
+            }
+        } catch {}
+    }
     Write-Host "Wetterdaten nicht erreichbar." -ForegroundColor Yellow
 }
 
@@ -322,7 +323,5 @@ function m1k3-qr {
     if (-not $Text) { Write-Host "Verwendung: m1k3-qr <Text oder URL>" -ForegroundColor Yellow; return }
     $encoded = ($Text -join "+")
     $u = "https://" + "qrenco.de/$encoded"
-    try {
-        (Invoke-WebRequest -Uri $u -UserAgent "curl/8.0" -UseBasicParsing -TimeoutSec 6).Content
-    } catch { Write-Host "QR-Dienst nicht erreichbar." -ForegroundColor Yellow }
+    & curl.exe -fsSLg -A "curl/8.0" --max-time 6 $u
 }
