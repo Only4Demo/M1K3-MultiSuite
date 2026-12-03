@@ -108,12 +108,13 @@ m1k3-weather() {
         printf "%s\n" "$out"
     else
         python3 - "$city" << 'PYW'
-import json, sys, urllib.parse, urllib.request
+import json, ssl, sys, urllib.parse, urllib.request
+ctx = ssl._create_unverified_context()
 city = sys.argv[1]
 try:
-    g = json.loads(urllib.request.urlopen(f"https://open-meteo.com{urllib.parse.quote(city)}&count=1&language=de", timeout=5).read())
+    g = json.loads(urllib.request.urlopen(f"https://open-meteo.com{urllib.parse.quote(city)}&count=1&language=de", context=ctx, timeout=5).read())
     r = g["results"][0]
-    w = json.loads(urllib.request.urlopen(f"https://open-meteo.com{r['latitude']}&longitude={r['longitude']}&current_weather=true", timeout=5).read())["current_weather"]
+    w = json.loads(urllib.request.urlopen(f"https://open-meteo.com{r['latitude']}&longitude={r['longitude']}&current_weather=true", context=ctx, timeout=5).read())["current_weather"]
     print(f"{r['name']}: {w['temperature']}°C, Wind {w['windspeed']} km/h")
 except Exception:
     print("Wetterdaten nicht erreichbar.")
