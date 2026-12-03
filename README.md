@@ -42,6 +42,24 @@ Nach jedem interaktiven Login startet zunächst **`btop`**. Sobald `btop` mit `q
 
 ---
 
+## Getestete Testumgebung & Plattform-Matrix
+
+Die Suite wird kontinuierlich auf realer Hardware (Bare-Metal) sowie virtualisierten Testsystemen (UTM / Hyper-V / VMware) über **9 Plattform-Konfigurationen** hinweg verifiziert:
+
+| # | Plattform / OS | Architektur | Paketmanager | Shell & Terminal |
+| :-: | :--- | :--- | :--- | :--- |
+| **1** | **macOS (Apple Silicon)** | `arm64` | Homebrew (`brew`) | `zsh` / Apple Terminal, Kitty, Ghostty, iTerm2 |
+| **2** | **macOS (Intel / Legacy)** | `x86_64` | Homebrew (`brew`) | `zsh` / Apple Terminal, iTerm2 |
+| **3** | **macOS (MacPorts)** | `arm64` / `x86_64` | MacPorts (`port`) | `zsh` / Apple Terminal |
+| **4** | **Debian Linux** | `amd64` / `arm64` | `apt` | `bash` / `zsh` |
+| **5** | **Ubuntu Linux** | `amd64` / `arm64` | `apt` | `bash` / `zsh` |
+| **6** | **Linux Mint** | `amd64` | `apt` | `bash` / `zsh` |
+| **7** | **Kali Linux** | `amd64` / `arm64` | `apt` | `zsh` / `bash` |
+| **8** | **Mageia Linux** | `x86_64` | `urpmi` / `dnf` | `bash` / `zsh` |
+| **9** | **Windows 10 / 11 Pro** | `x86_64` / `arm64` | `winget` + DISM | PowerShell 7 (`pwsh`) / Windows Terminal (`112×32`) |
+
+---
+
 ## 1. Erste Schritte (Zero-Touch Bootstrap)
 
 Auf einem frischen oder neu aufgesetzten System genügt ein einziger Befehl. Der Bootstrapper installiert bei Bedarf automatisch `git`, klont das Repository und startet den schnellen Basis-Rollout (`Must2Have`).
