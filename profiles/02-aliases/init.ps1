@@ -29,7 +29,7 @@ function m1k3-logs {
     Get-ChildItem -Path (Join-Path $env:M1K3_MS_ROOT "logs") | Sort-Object LastWriteTime -Descending
 }
 
-function m1k3-doctor / m1k3-test / m1k3-net / m1k3-bench / m1k3-matrix / m1k3-ports / m1k3-ssh / m1k3-weather / m1k3-qr {
+function m1k3-doctor {
     Write-Host "=== M1K3-MultiSuite Health-Check ===" -ForegroundColor Cyan
     Write-Host "Root:      $($env:M1K3_MS_ROOT)"
     Write-Host "PS-Ver:    $($PSVersionTable.PSVersion)"
@@ -126,7 +126,7 @@ function help-m1k3 {
         [PSCustomObject]@{ Kategorie = "Dateien";    Befehl = "cat <datei>";              Beschreibung = "Syntax-Highlighting mit bat" }
         [PSCustomObject]@{ Kategorie = "Git";        Befehl = "lg / gs / ga / gc / gp";   Beschreibung = "Lazygit & Git-Kurzformen" }
         [PSCustomObject]@{ Kategorie = "System";     Befehl = "btop / fastfetch / gsudo"; Beschreibung = "Systemmonitor, Systeminfo & Admin-Ausfuehrung" }
-        [PSCustomObject]@{ Kategorie = "Suite";      Befehl = "m1k3-doctor / upall / reload"; Beschreibung = "Health-Check, System-Update & Profil neu laden" }
+        [PSCustomObject]@{ Kategorie = "Suite";      Befehl = "m1k3-doctor / m1k3-test / m1k3-net / m1k3-bench / m1k3-matrix / m1k3-ports / m1k3-ssh / m1k3-weather / m1k3-qr / upall / reload"; Beschreibung = "Health-Check, System-Update & Profil neu laden" }
         [PSCustomObject]@{ Kategorie = "Netzwerk";   Befehl = "myip / ports / portcheck"; Beschreibung = "IP-Adressen, offene Ports & TCP-Verbindungstest" }
         [PSCustomObject]@{ Kategorie = "Netzwerk";   Befehl = "tailf / trippy / dig / http"; Beschreibung = "Live-Log, Trippy, Doggo & xh" }
     )
