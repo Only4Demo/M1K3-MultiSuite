@@ -101,6 +101,23 @@ Write-M1K3Log -Level "INFO" -Stage $Stage -Module "installer" -Action "START" -T
 $manifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot "config\manifest.json") -Raw | ConvertFrom-Json
 $stagesToRun = if ($Stage -in @("AddonApps", "all")) { @("Must2Have", "Nice4Have", "AddonApps") } elseif ($Stage -in @("Nice4Have", "Nice2Have")) { @("Must2Have", "Nice4Have") } else { @("Must2Have") }
 
+if ($Stage -in @("AddonApps", "all")) {
+    $wslOk = $false
+    try {
+        wsl.exe --status *> $null
+        if ($LASTEXITCODE -eq 0) { $wslOk = $true }
+    } catch {}
+    if (-not $wslOk) {
+        Write-Host "[SETUP] Aktiviere WSL2-Unterbau fuer Docker Desktop (Admin-Bestaetigung erforderlich)..." -ForegroundColor Cyan
+        try {
+            Start-Process -FilePath "wsl.exe" -ArgumentList "--install --no-distribution" -Verb RunAs -Wait -ErrorAction Stop
+            Write-M1K3Log -Level "SUCCESS" -Stage "AddonApps" -Module "wsl2" -Action "INSTALL" -Target "WSL2" -PkgSource "windows" -Message "WSL2 aktiviert (Neustart fuer Docker Desktop erforderlich)"
+        } catch {
+            Write-M1K3Log -Level "WARN" -Stage "AddonApps" -Module "wsl2" -Action "INSTALL" -Target "WSL2" -PkgSource "windows" -Message "WSL2 konnte nicht automatisch aktiviert werden: $($_.Exception.Message)"
+        }
+    }
+}
+
 foreach ($st in $stagesToRun) {
     foreach ($pkg in $manifest.$st) {
         if ($pkg.name -eq "webmin") { continue }
