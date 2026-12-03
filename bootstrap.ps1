@@ -1,9 +1,12 @@
+param(
+    [string]$Stage = "Must2Have"
+)
 $ErrorActionPreference = "Stop"
 $RepoUrl = "https://github.com" + "/Only4Demo/M1K3-MultiSuite.git"
 $ZipUrl  = "https://github.com" + "/Only4Demo/M1K3-MultiSuite/archive/refs/heads/main.zip"
 $DestDir = "C:\Dev\M1K3-MultiSuite"
 
-Write-Host "=== M1K3-MultiSuite Windows Bootstrap ===" -ForegroundColor Cyan
+Write-Host "=== M1K3-MultiSuite Windows Bootstrap (Stage: $Stage) ===" -ForegroundColor Cyan
 
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
     Write-Host "[1/3] Installiere Git via winget..." -ForegroundColor Yellow
@@ -36,6 +39,6 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
     Remove-Item -LiteralPath $zipFile -Force -ErrorAction SilentlyContinue
 }
 
-Write-Host "[3/3] Starte Installation (-Stage all)..." -ForegroundColor Green
+Write-Host "[3/3] Starte Installation (-Stage $Stage)..." -ForegroundColor Green
 Set-Location $DestDir
-powershell -ExecutionPolicy Bypass -File (Join-Path $DestDir "install.ps1") -Stage all
+powershell -ExecutionPolicy Bypass -File (Join-Path $DestDir "install.ps1") -Stage $Stage
