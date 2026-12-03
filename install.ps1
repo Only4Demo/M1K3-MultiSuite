@@ -125,6 +125,26 @@ foreach ($st in $stagesToRun) {
     }
 }
 
+$sshCap = Get-WindowsCapability -Online -Name "OpenSSH.Server*" -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($sshCap -and $sshCap.State -ne "Installed") {
+    Invoke-M1K3TrackedAction -Stage "Must2Have" -Module "openssh-server" -Action "INSTALL" -Target "openssh-server" -PkgSource "windows-capability" `
+        -StateBefore @{ installed = $false; version = $null } `
+        -Command {
+            Add-WindowsCapability -Online -Name $sshCap.Name | Out-Null
+            Start-Service sshd -ErrorAction SilentlyContinue
+            Set-Service -Name sshd -StartupType Automatic -ErrorAction SilentlyContinue
+            if (-not (Get-NetFirewallRule -Name "OpenSSH-Server-In-TCP" -ErrorAction SilentlyContinue)) {
+                New-NetFirewallRule -Name "OpenSSH-Server-In-TCP" -DisplayName "OpenSSH Server (sshd)" -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22 | Out-Null
+            }
+        } `
+        -RollbackCmd "Stop-Service sshd -ErrorAction SilentlyContinue; Remove-WindowsCapability -Online -Name $($sshCap.Name)" `
+        -StateAfterProbe { return @{ installed = $true; version = "OpenSSH"; config_path = "sshd (Port 22)" } } | Out-Null
+} elseif ($sshCap -and $sshCap.State -eq "Installed") {
+    Start-Service sshd -ErrorAction SilentlyContinue
+    Set-Service -Name sshd -StartupType Automatic -ErrorAction SilentlyContinue
+    Write-M1K3Log -Level "INFO" -Stage "Must2Have" -Module "openssh-server" -Action "CHECK" -Target "openssh-server" -PkgSource "windows-capability" -Message "Bereits installiert (sshd aktiv)"
+}
+
 Update-M1K3SessionPath
 $fontCheck = Get-ChildItem -Path "$env:LOCALAPPDATA\Microsoft\Windows\Fonts", "$env:WINDIR\Fonts" -Filter "*CaskaydiaCove*" -ErrorAction SilentlyContinue
 if (-not $fontCheck) {
