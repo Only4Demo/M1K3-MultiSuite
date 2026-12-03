@@ -76,7 +76,7 @@
             "threshold": 500,
             "style": "roundrock"
           },
-          "template": " \uf252 {{ .FormattedMs }} "
+          "template": "{{ if not .Env.SSH_CONNECTION }} {{ .FormattedMs }} {{ end }}"
         },
         {
           "type": "status",
