@@ -126,8 +126,7 @@ m1k3-qr() {
     if command -v qrencode >/dev/null 2>&1; then
         qrencode -t UTF8 "$*"
     else
-        local enc
-        enc=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(" ".join(sys.argv[1:]), safe=""))' "$@")
-        curl -fsSLg -A "curl/8.0" --max-time 6 "https://qrenco.de{enc}"
+        local txt="$*"
+        curl -fsSLg -A "curl/8.0" --max-time 6 "https://qrenco.de{txt// /+}"
     fi
 }

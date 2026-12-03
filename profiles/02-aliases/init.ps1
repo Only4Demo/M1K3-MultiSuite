@@ -286,7 +286,7 @@ function m1k3-weather {
 function m1k3-qr {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Text)
     if (-not $Text) { Write-Host "Verwendung: m1k3-qr <Text oder URL>" -ForegroundColor Yellow; return }
-    $encoded = [System.Uri]::EscapeDataString(($Text -join " "))
+    $encoded = ($Text -join "+")
     try {
         (Invoke-WebRequest -Uri "https://qrenco.de" -UserAgent "curl/8.0" -UseBasicParsing -TimeoutSec 4).Content
     } catch { Write-Host "QR-Dienst nicht erreichbar." -ForegroundColor Yellow }
