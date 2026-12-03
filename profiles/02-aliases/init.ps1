@@ -29,7 +29,7 @@ function m1k3-logs {
     Get-ChildItem -Path (Join-Path $env:M1K3_MS_ROOT "logs") | Sort-Object LastWriteTime -Descending
 }
 
-function m1k3-doctor / m1k3-test / m1k3-net / m1k3-bench / m1k3-matrix {
+function m1k3-doctor / m1k3-test / m1k3-net / m1k3-bench / m1k3-matrix / m1k3-ports / m1k3-ssh / m1k3-weather / m1k3-qr {
     Write-Host "=== M1K3-MultiSuite Health-Check ===" -ForegroundColor Cyan
     Write-Host "Root:      $($env:M1K3_MS_ROOT)"
     Write-Host "PS-Ver:    $($PSVersionTable.PSVersion)"
@@ -207,7 +207,7 @@ function m1k3-bench {
     } catch { Write-Host "Internet-DL:  n/a`n" -ForegroundColor Yellow }
 }
 
-function m1k3-matrix {
+function m1k3-matrix / m1k3-ports / m1k3-ssh / m1k3-weather / m1k3-qr {
     if (Get-Command cmatrix -ErrorAction SilentlyContinue) { cmatrix -b -C green; return }
     $e = [char]27; $chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%&*".ToCharArray(); $rng = [System.Random]::new()
     try {
@@ -231,4 +231,63 @@ function m1k3-matrix {
             [Console]::Write($sb.ToString()); Start-Sleep -Milliseconds 50
         }
     } finally { [Console]::Write("$e[0m"); [Console]::CursorVisible = $true; Clear-Host }
+}
+
+function m1k3-ports {
+    Write-Host "`n=== M1K3 Listening Ports ($env:COMPUTERNAME) ===" -ForegroundColor Cyan
+    $items = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Sort-Object LocalPort -Unique | ForEach-Object {
+        $proc = (Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).ProcessName
+        "Port $($_.LocalPort.ToString().PadRight(6)) | PID $($_.OwningProcess.ToString().PadRight(7)) | $proc"
+    }
+    if ((Get-Command fzf -ErrorAction SilentlyContinue) -and $items) {
+        $sel = $items | fzf --height=40% --reverse --header="Enter = Prozess beenden | Esc = Nur anzeigen"
+        if ($sel -match "PID\s+(\d+)") {
+            Stop-Process -Id $Matches[1] -Force -ErrorAction SilentlyContinue
+            Write-Host "Prozess PID $($Matches[1]) beendet." -ForegroundColor Green
+        }
+    } else {
+        $items | ForEach-Object { Write-Host $_ }
+        Write-Host ""
+    }
+}
+
+function m1k3-ssh {
+    $sshDir = Join-Path $HOME ".ssh"
+    $hosts = @()
+    $cfg = Join-Path $sshDir "config"
+    $kh  = Join-Path $sshDir "known_hosts"
+    if (Test-Path $cfg) {
+        $hosts += Select-String -Path $cfg -Pattern "^Host\s+([^\*\s]+)" | ForEach-Object { $_.Matches.Groups[1].Value }
+    }
+    if (Test-Path $kh) {
+        $hosts += Get-Content $kh -ErrorAction SilentlyContinue | ForEach-Object { ($_ -split "\s+")[0] -split "," } | ForEach-Object { $_ -replace "^\[([^\]]+)\]:.*", '$1' } | Where-Object { $_ -and $_ -notmatch "^\|" }
+    }
+    $hosts = $hosts | Select-Object -Unique | Sort-Object
+    if (-not $hosts) {
+        Write-Host "Keine SSH-Hosts in ~/.ssh/config oder known_hosts gefunden." -ForegroundColor Yellow
+        return
+    }
+    if (Get-Command fzf -ErrorAction SilentlyContinue) {
+        $sel = $hosts | fzf --height=40% --reverse --prompt="SSH Host > "
+        if ($sel) { ssh $sel }
+    } else {
+        $hosts | ForEach-Object { Write-Host $_ }
+    }
+}
+
+function m1k3-weather {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$City)
+    $loc = if ($City) { ($City -join "+") } else { "Muenchen" }
+    try {
+        (Invoke-WebRequest -Uri "https://wttr.in{loc}?format=3&lang=de" -UseBasicParsing -TimeoutSec 4).Content
+    } catch { Write-Host "Wetterdaten nicht erreichbar." -ForegroundColor Yellow }
+}
+
+function m1k3-qr {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Text)
+    if (-not $Text) { Write-Host "Verwendung: m1k3-qr <Text oder URL>" -ForegroundColor Yellow; return }
+    $encoded = [System.Uri]::EscapeDataString(($Text -join " "))
+    try {
+        (Invoke-WebRequest -Uri "https://qrenco.de" -UserAgent "curl/8.0" -UseBasicParsing -TimeoutSec 4).Content
+    } catch { Write-Host "QR-Dienst nicht erreichbar." -ForegroundColor Yellow }
 }

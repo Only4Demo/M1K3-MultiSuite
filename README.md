@@ -149,6 +149,11 @@ M1K3-MultiSuite/
 | **`m1k3-net`** | Kompaktes Netzwerk-Dashboard (lokale IPs, Gateway, DNS, Public IP & lauschende Ports) |
 | **`m1k3-bench`** | Misst Shell-Startzeit, Disk-Write-Speed, DNS-Latenz und Internet-Downloadrate |
 | **`m1k3-matrix`** | Oldschool ANSI-Matrix-Regen direkt im Terminal (ohne Zusatzpakete, Beenden mit `q`, `Esc` oder `Strg+C`) |
+
+| **`m1k3-ports`** | Interaktiver Listening-Port- & Prozess-Manager über `fzf` (Port & PID anzeigen oder gezielt beenden) |
+| **`m1k3-ssh`** | Durchsuchbares `fzf`-Auswahlmenü aus `~/.ssh/config` und `known_hosts` für schnelle SSH-Logins |
+| **`m1k3-weather`** | Kompakte einzeilige Terminal-Wettervorschau (`wttr.in`, Standard: München oder `m1k3-weather <Ort>`) |
+| **`m1k3-qr`** | Erzeugt aus jeder URL oder jedem Text direkt einen scanbaren Unicode-QR-Code im Terminal |
 | **`upall`** | Aktualisiert alle System- und Paketmanager-Pakete (`brew`, `port`, `apt`, `dnf`, `urpmi`, `pacman`, `winget`) |
 | **`reload`** | Lädt das Shell-Profil (`~/.zshrc`, `~/.bashrc` oder `$PROFILE`) sofort neu |
 | **`lt` / `lta`** | Baumansicht des aktuellen Verzeichnisses mit Icons (`eza --tree`) |

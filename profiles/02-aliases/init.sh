@@ -32,7 +32,7 @@ m1k3-logs() {
     ls -lh "${M1K3_MS_ROOT}/logs/"
 }
 
-m1k3-doctor / m1k3-test / m1k3-net / m1k3-bench / m1k3-matrix() {
+m1k3-doctor / m1k3-test / m1k3-net / m1k3-bench / m1k3-matrix / m1k3-ports / m1k3-ssh / m1k3-weather / m1k3-qr() {
     command -v cmatrix >/dev/null 2>&1 && { cmatrix -b -C green; return; }
     python3 -c '
 import random, select, shutil, sys, termios, time, tty
@@ -62,4 +62,51 @@ finally:
     if old_t: termios.tcsetattr(fd, termios.TCSADRAIN, old_t)
     sys.stdout.write("\033[0m\033[?25h\033[2J\033[H"); sys.stdout.flush()
 '
+}
+
+m1k3-ports() {
+    printf "\n\033[1;36m=== M1K3 Listening Ports (%s) ===\033[0m\n" "$(hostname)"
+    local list sel pid
+    if [[ "$(uname -s)" == "Darwin" ]]; then
+        list=$(lsof -iTCP -sTCP:LISTEN -nP 2>/dev/null | awk 'NR>1 {printf "Port %-6s | PID %-7s | %s\n", gensub(/.*:/,"",1,$9), $2, $1}' | sort -u)
+    else
+        list=$(ss -tlnpH 2>/dev/null | awk '{match($0,/pid=([0-9]+)/,p); match($0,/"([^"]+)"/,n); sub(/.*:/,"",$4); printf "Port %-6s | PID %-7s | %s\n", $4, (p[1]?p[1]:"-"), (n[1]?n[1]:"system")}' | sort -u)
+    fi
+    if command -v fzf >/dev/null 2>&1 && [[ -n "$list" ]]; then
+        sel=$(printf "%s\n" "$list" | fzf --height=40% --reverse --header="Enter = Prozess per kill -9 beenden | Esc = Nur anzeigen")
+        pid=$(printf "%s" "$sel" | awk -F'|' '{print $2}' | tr -dc '0-9')
+        [[ -n "$pid" ]] && kill -9 "$pid" && printf "\033[1;32mProzess PID %s beendet.\033[0m\n" "$pid"
+    else
+        printf "%s\n\n" "$list"
+    fi
+}
+
+m1k3-ssh() {
+    local hosts sel
+    hosts=$(awk '/^Host / && $2 !~ /\*/ {print $2}' ~/.ssh/config 2>/dev/null; awk '{print $1}' ~/.ssh/known_hosts 2>/dev/null | tr ',' '\n' | sed -E 's/^\[([^]]+)\]:.*/\1/' | grep -v '^|')
+    hosts=$(printf "%s\n" "$hosts" | awk 'NF' | sort -u)
+    if [[ -z "$hosts" ]]; then
+        printf "\033[1;33mKeine SSH-Hosts in ~/.ssh/config oder known_hosts gefunden.\033[0m\n"
+        return 1
+    fi
+    if command -v fzf >/dev/null 2>&1; then
+        sel=$(printf "%s\n" "$hosts" | fzf --height=40% --reverse --prompt="SSH Host > ")
+        [[ -n "$sel" ]] && ssh "$sel"
+    else
+        printf "%s\n" "$hosts"
+    fi
+}
+
+m1k3-weather() {
+    local city="${*:-Muenchen}"
+    curl -fsSL --max-time 4 "https://wttr.in{city// /+}?format=3&lang=de" 2>/dev/null || printf "Wetterdaten nicht erreichbar.\n"
+}
+
+m1k3-qr() {
+    if [[ -z "$1" ]]; then printf "Verwendung: m1k3-qr <Text oder URL>\n"; return 1; fi
+    if command -v qrencode >/dev/null 2>&1; then
+        qrencode -t UTF8 "$*"
+    else
+        curl -fsSL --max-time 4 "https://qrenco.de(python3 -c 'import urllib.parse,sys; print(urllib.parse.quote(" ".join(sys.argv[1:])))' "$@")"
+    fi
 }
