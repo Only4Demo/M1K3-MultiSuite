@@ -255,8 +255,8 @@ if ($wtSettings) {
         }
         $wtJson | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $wtSettings.FullName -Encoding UTF8
         Write-M1K3Log -Level "SUCCESS" -Stage "Must2Have" -Module "terminal-font" -Action "CONFIG" -Target "Windows Terminal" -PkgSource "json" `
-            -Message "Font auf CaskaydiaCove Nerd Font Mono, Groesse 112x32 und Autostart gesetzt"
-        New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "M1K3-WindowsTerminal" -Value "wt.exe" -PropertyType String -Force -ErrorAction SilentlyContinue | Out-Null -StateBefore @{ installed = $false; config_backup = $bakWt } -StateAfter @{ installed = $true; config_path = $wtSettings.FullName }
+            -Message "Font auf CaskaydiaCove Nerd Font Mono, Groesse 112x32 und Autostart gesetzt" -StateBefore @{ installed = $false; config_backup = $bakWt } -StateAfter @{ installed = $true; config_path = $wtSettings.FullName }
+        New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "M1K3-WindowsTerminal" -Value "wt.exe" -PropertyType String -Force -ErrorAction SilentlyContinue | Out-Null
     } catch {
         Write-M1K3Log -Level "WARN" -Stage "Must2Have" -Module "terminal-font" -Action "CONFIG" -Target "Windows Terminal" -PkgSource "json" -Message "Konnte settings.json nicht anpassen: $($_.Exception.Message)"
     }
