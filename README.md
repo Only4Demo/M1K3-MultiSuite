@@ -48,12 +48,12 @@ Auf einem frischen oder neu aufgesetzten System genügt ein einziger Befehl. Der
 
 ### Windows (PowerShell)
 ```powershell
-irm https://githubusercontent.com | iex
+irm https://://githubusercontent.com/Only4Demo/M1K3-MultiSuite/main/bootstrap.ps1 | iex
 ```
 
 ### macOS & Linux (Bash / Zsh)
 ```bash
-curl -fsSL https://githubusercontent.com | bash
+curl -fsSL https://://githubusercontent.com/Only4Demo/M1K3-MultiSuite/main/bootstrap.sh | bash
 ```
 *(Optional mit direkter Ausbaustufe: `... | bash -s -- Nice4Have` oder `... | bash -s -- all`)*
 

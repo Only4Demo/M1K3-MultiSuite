@@ -193,7 +193,7 @@ try {
 $docsDir = [Environment]::GetFolderPath("MyDocuments")
 $docRoots = @($docsDir, (Join-Path $env:USERPROFILE "Documents"))
 if ($env:OneDrive) { $docRoots += (Join-Path $env:OneDrive "Documents") }
-$allProfiles = @($PROFILE) | Where-Object { $_ -and $_ -notmatch "WindowsApps" }
+[string[]]$allProfiles = @([string]$PROFILE | Where-Object { $_ -and $_ -notmatch "WindowsApps" })
 foreach ($dr in ($docRoots | Where-Object { $_ } | Select-Object -Unique)) {
     $allProfiles += (Join-Path $dr "WindowsPowerShell\Microsoft.PowerShell_profile.ps1")
     $allProfiles += (Join-Path $dr "PowerShell\Microsoft.PowerShell_profile.ps1")
