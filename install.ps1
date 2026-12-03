@@ -239,11 +239,19 @@ if ($wtSettings) {
         $wtJson | Add-Member -NotePropertyName "initialRows" -NotePropertyValue 32 -Force
         $wtJson | Add-Member -NotePropertyName "startOnUserLogin" -NotePropertyValue $true -Force
         $wtJson | Add-Member -NotePropertyName "centerOnLaunch" -NotePropertyValue $true -Force
+        $pwsh7Guid = $null
         foreach ($p in $wtJson.profiles.list) {
             if ((Get-M1K3Prop $p "name") -match "PowerShell" -or (Get-M1K3Prop $p "source") -match "Powershell" -or (Get-M1K3Prop $p "commandline") -match "pwsh|powershell") {
-                $exe = if ((Get-M1K3Prop $p "source") -match "PowershellCore" -or (Get-M1K3Prop $p "name") -eq "PowerShell") { "pwsh.exe" } else { "powershell.exe" }
+                $isPs7 = ((Get-M1K3Prop $p "source") -match "PowershellCore" -or (Get-M1K3Prop $p "name") -eq "PowerShell" -or (Get-M1K3Prop $p "commandline") -match "pwsh")
+                $exe = if ($isPs7) { "pwsh.exe" } else { "powershell.exe" }
                 $p | Add-Member -NotePropertyName "commandline" -NotePropertyValue "$exe -NoLogo" -Force
+                if ($isPs7 -and (Get-M1K3Prop $p "guid")) {
+                    $pwsh7Guid = Get-M1K3Prop $p "guid"
+                }
             }
+        }
+        if ($pwsh7Guid) {
+            $wtJson | Add-Member -NotePropertyName "defaultProfile" -NotePropertyValue $pwsh7Guid -Force
         }
         $wtJson | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $wtSettings.FullName -Encoding UTF8
         Write-M1K3Log -Level "SUCCESS" -Stage "Must2Have" -Module "terminal-font" -Action "CONFIG" -Target "Windows Terminal" -PkgSource "json" `
