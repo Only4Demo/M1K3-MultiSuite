@@ -156,6 +156,12 @@ if (-not $sshdSvc) {
     if (-not (Get-NetFirewallRule -Name "OpenSSH-Server-In-TCP" -ErrorAction SilentlyContinue)) {
         New-NetFirewallRule -Name "OpenSSH-Server-In-TCP" -DisplayName "OpenSSH Server (sshd)" -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22 -ErrorAction SilentlyContinue | Out-Null
     }
+    $pwshPath = (Get-Command pwsh.exe -ErrorAction SilentlyContinue).Source
+    if (-not $pwshPath) { $pwshPath = (Get-Command powershell.exe -ErrorAction SilentlyContinue).Source }
+    if ($pwshPath) {
+        New-Item -Path "HKLM:\SOFTWARE\OpenSSH" -Force -ErrorAction SilentlyContinue | Out-Null
+        New-ItemProperty -Path "HKLM:\SOFTWARE\OpenSSH" -Name "DefaultShell" -Value $pwshPath -PropertyType String -Force -ErrorAction SilentlyContinue | Out-Null
+    }
     $sshdSvc = Get-Service sshd -ErrorAction SilentlyContinue
     if ($sshdSvc -and $sshdSvc.Status -eq "Running") {
         Write-M1K3Log -Level "INFO" -Stage "Nice4Have" -Module "openssh-server" -Action "CHECK" -Target "openssh-server" -PkgSource "dism" -Message "Bereits installiert (sshd aktiv & Automatic)"
