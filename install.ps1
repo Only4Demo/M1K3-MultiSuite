@@ -257,7 +257,8 @@ if ($wtSettings) {
         $wtJson.profiles.defaults | Add-Member -NotePropertyName "font" -NotePropertyValue ([PSCustomObject]@{ face = "CaskaydiaCove Nerd Font Mono" }) -Force
         $wtJson | Add-Member -NotePropertyName "initialCols" -NotePropertyValue 112 -Force
         $wtJson | Add-Member -NotePropertyName "initialRows" -NotePropertyValue 32 -Force
-        $wtJson | Add-Member -NotePropertyName "startOnUserLogin" -NotePropertyValue $true -Force
+        $wtJson | Add-Member -NotePropertyName "startOnUserLogin" -NotePropertyValue $false -Force
+        $wtJson | Add-Member -NotePropertyName "firstWindowPreference" -NotePropertyValue "defaultProfile" -Force
         $wtJson | Add-Member -NotePropertyName "centerOnLaunch" -NotePropertyValue $true -Force
         $pwsh7Guid = $null
         foreach ($p in $wtJson.profiles.list) {
