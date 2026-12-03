@@ -144,6 +144,7 @@ M1K3-MultiSuite/
 | **`help-m1k3`** | Zeigt das kompakte Befehls-Cheatsheet im Terminal an (optional filterbar: `help-m1k3 netzwerk`) |
 | **`m1k3-update`** | Aktualisiert die M1K3-MultiSuite per `git pull` auf den neuesten Stand |
 | **`m1k3-doctor`** | Prüft alle installierten Suite-Werkzeuge und Pfade auf Verfügbarkeit |
+| **`m1k3-test`** | Zeigt die 256-Farben-ANSI-Matrix (`000`–`255`), TrueColor-Balken und Nerd-Font-Icons im Terminal |
 | **`upall`** | Aktualisiert alle System- und Paketmanager-Pakete (`brew`, `port`, `apt`, `dnf`, `urpmi`, `pacman`, `winget`) |
 | **`reload`** | Lädt das Shell-Profil (`~/.zshrc`, `~/.bashrc` oder `$PROFILE`) sofort neu |
 | **`lt` / `lta`** | Baumansicht des aktuellen Verzeichnisses mit Icons (`eza --tree`) |

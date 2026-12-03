@@ -29,7 +29,7 @@ function m1k3-logs {
     Get-ChildItem -Path (Join-Path $env:M1K3_MS_ROOT "logs") | Sort-Object LastWriteTime -Descending
 }
 
-function m1k3-doctor {
+function m1k3-doctor / m1k3-test {
     Write-Host "=== M1K3-MultiSuite Health-Check ===" -ForegroundColor Cyan
     Write-Host "Root:      $($env:M1K3_MS_ROOT)"
     Write-Host "PS-Ver:    $($PSVersionTable.PSVersion)"

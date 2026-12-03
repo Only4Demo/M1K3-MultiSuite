@@ -32,7 +32,7 @@ m1k3-logs() {
     ls -lh "${M1K3_MS_ROOT}/logs/"
 }
 
-m1k3-doctor() {
+m1k3-doctor / m1k3-test() {
     echo "=== M1K3-MultiSuite Health-Check ==="
     echo "Root:      ${M1K3_MS_ROOT:-NICHT GESETZT}"
     echo "Shell:     ${SHELL:-unknown}"
