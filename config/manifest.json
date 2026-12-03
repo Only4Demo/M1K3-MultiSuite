@@ -295,6 +295,11 @@
       "name": "iperf3",
       "cmd": "iperf3",
       "winget": "ar51an.iPerf3"
+    },
+    {
+      "name": "sysinternals",
+      "cmd": "procexp",
+      "winget": "Microsoft.Sysinternals.Suite"
     }
   ],
   "LinuxReleaseFallbacks": [
