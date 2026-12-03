@@ -138,42 +138,61 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
 if (-not $isAdmin) {
     Write-M1K3Log -Level "WARN" -Stage "Nice4Have" -Module "openssh-server" -Action "SKIP" -Target "openssh-server" -PkgSource "windows-capability" -Message "Uebersprungen (Administrator-Rechte erforderlich)"
 } else {
-Write-Host "[SETUP] Pruefe/Installiere OpenSSH-Server (DISM / WinGet)..." -ForegroundColor Cyan
-$sshdSvc = Get-Service sshd -ErrorAction SilentlyContinue
-if (-not $sshdSvc) {
-    Invoke-M1K3TrackedAction -Stage "Nice4Have" -Module "openssh-server" -Action "INSTALL" -Target "openssh-server" -PkgSource "dism" `
-        -StateBefore @{ installed = $false; version = $null } `
-        -Command {
+Write-Host "[SETUP] Pruefe/Installiere & starte OpenSSH-Server..." -ForegroundColor Cyan
+\(isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)\)sshdSvc = Get-Service sshd -ErrorAction SilentlyContinue
+
+if (-not \$isAdmin -and (Get-Command gsudo -ErrorAction SilentlyContinue)) {
+    Write-Host "[SETUP] Eskaliere OpenSSH-Server-Start/Setup per gsudo..." -ForegroundColor Cyan
+    gsudo powershell -NoProfile -ExecutionPolicy Bypass -Command {
+        if (-not (Get-Service sshd -ErrorAction SilentlyContinue)) {
             dism.exe /Online /Add-Capability /CapabilityName:OpenSSH.Server~~~~0.0.1.0 /Quiet /NoRestart | Out-Null
             if (-not (Get-Service sshd -ErrorAction SilentlyContinue)) {
                 winget install --id Microsoft.OpenSSH.Preview -e --silent --accept-package-agreements --accept-source-agreements | Out-Null
             }
-            Start-Service sshd -ErrorAction SilentlyContinue
-            Set-Service -Name sshd -StartupType Automatic -ErrorAction SilentlyContinue
-            if (-not (Get-NetFirewallRule -Name "OpenSSH-Server-In-TCP" -ErrorAction SilentlyContinue)) {
-                New-NetFirewallRule -Name "OpenSSH-Server-In-TCP" -DisplayName "OpenSSH Server (sshd)" -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22 -ErrorAction SilentlyContinue | Out-Null
-            }
-        } `
-        -RollbackCmd "Stop-Service sshd -ErrorAction SilentlyContinue; dism.exe /Online /Remove-Capability /CapabilityName:OpenSSH.Server~~~~0.0.1.0 /Quiet /NoRestart" `
-        -StateAfterProbe { return @{ installed = $true; version = "OpenSSH"; config_path = "sshd (Port 22)" } } | Out-Null
+        }
+        sc.exe config sshd start= auto | Out-Null
+        sc.exe start sshd | Out-Null
+        if (-not (Get-NetFirewallRule -Name "OpenSSH-Server-In-TCP" -ErrorAction SilentlyContinue)) {
+            New-NetFirewallRule -Name "OpenSSH-Server-In-TCP" -DisplayName "OpenSSH Server (sshd)" -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22 -ErrorAction SilentlyContinue | Out-Null
+        }
+        $pw = (Get-Command pwsh.exe -ErrorAction SilentlyContinue).Source
+        if (-not $pw) { $pw = (Get-Command powershell.exe -ErrorAction SilentlyContinue).Source }
+        if ($pw) {
+            New-Item -Path "HKLM:\SOFTWARE\OpenSSH" -Force -ErrorAction SilentlyContinue | Out-Null
+            New-ItemProperty -Path "HKLM:\SOFTWARE\OpenSSH" -Name "DefaultShell" -Value $pw -PropertyType String -Force -ErrorAction SilentlyContinue | Out-Null
+        }
+    } | Out-Null
+} elseif (-not $isAdmin) {
+    Write-M1K3Log -Level "WARN" -Stage "Nice4Have" -Module "openssh-server" -Action "SKIP" -Target "openssh-server" -PkgSource "dism" -Message "Uebersprungen (Admin-Terminal oder gsudo erforderlich)"
 } else {
-    Start-Service sshd -ErrorAction SilentlyContinue
-    Set-Service -Name sshd -StartupType Automatic -ErrorAction SilentlyContinue
+    if (-not $sshdSvc) {
+        Invoke-M1K3TrackedAction -Stage "Nice4Have" -Module "openssh-server" -Action "INSTALL" -Target "openssh-server" -PkgSource "dism" `
+            -StateBefore @{ installed = $false; version = $null } `
+            -Command {
+                dism.exe /Online /Add-Capability /CapabilityName:OpenSSH.Server~~~~0.0.1.0 /Quiet /NoRestart | Out-Null
+                if (-not (Get-Service sshd -ErrorAction SilentlyContinue)) {
+                    winget install --id Microsoft.OpenSSH.Preview -e --silent --accept-package-agreements --accept-source-agreements | Out-Null
+                }
+            } `
+            -RollbackCmd "sc.exe stop sshd; dism.exe /Online /Remove-Capability /CapabilityName:OpenSSH.Server~~~~0.0.1.0 /Quiet /NoRestart" `
+            -StateAfterProbe { return @{ installed = \$true; version = "OpenSSH"; config_path = "sshd (Port 22)" } } | Out-Null
+    }
+    sc.exe config sshd start= auto | Out-Null
+    sc.exe start sshd | Out-Null
     if (-not (Get-NetFirewallRule -Name "OpenSSH-Server-In-TCP" -ErrorAction SilentlyContinue)) {
         New-NetFirewallRule -Name "OpenSSH-Server-In-TCP" -DisplayName "OpenSSH Server (sshd)" -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22 -ErrorAction SilentlyContinue | Out-Null
     }
-    $pwshPath = (Get-Command pwsh.exe -ErrorAction SilentlyContinue).Source
-    if (-not $pwshPath) { $pwshPath = (Get-Command powershell.exe -ErrorAction SilentlyContinue).Source }
-    if ($pwshPath) {
+    \$pwshPath = (Get-Command pwsh.exe -ErrorAction SilentlyContinue).Source
+    if (-not pwshPath) pwshPath = (Get-Command powershell.exe -ErrorAction SilentlyContinue).Source }
+    if (\$pwshPath) {
         New-Item -Path "HKLM:\SOFTWARE\OpenSSH" -Force -ErrorAction SilentlyContinue | Out-Null
-        New-ItemProperty -Path "HKLM:\SOFTWARE\OpenSSH" -Name "DefaultShell" -Value $pwshPath -PropertyType String -Force -ErrorAction SilentlyContinue | Out-Null
+        New-ItemProperty -Path "HKLM:\SOFTWARE\OpenSSH" -Name "DefaultShell" -Value \$pwshPath -PropertyType String -Force -ErrorAction SilentlyContinue | Out-Null
     }
-    $sshdSvc = Get-Service sshd -ErrorAction SilentlyContinue
-    if ($sshdSvc -and $sshdSvc.Status -eq "Running") {
-        Write-M1K3Log -Level "INFO" -Stage "Nice4Have" -Module "openssh-server" -Action "CHECK" -Target "openssh-server" -PkgSource "dism" -Message "Bereits installiert (sshd aktiv & Automatic)"
-    } else {
-        Write-M1K3Log -Level "WARN" -Stage "Nice4Have" -Module "openssh-server" -Action "CHECK" -Target "openssh-server" -PkgSource "dism" -Message "Installiert, aber sshd konnte nicht gestartet werden (Admin-Terminal erforderlich)"
-    }
+}
+
+\$sshdSvc = Get-Service sshd -ErrorAction SilentlyContinue
+if (\$sshdSvc -and \(sshdSvc.Status -eq "Running") { Write-M1K3Log -Level "SUCCESS" -Stage "Nice4Have" -Module "openssh-server" -Action "START" -Target "openssh-server" -PkgSource "dism" -Message "OpenSSH-Server aktiv (Running & Automatic)" } elseif (\)sshdSvc) {
+    Write-M1K3Log -Level "WARN" -Stage "Nice4Have" -Module "openssh-server" -Action "CHECK" -Target "openssh-server" -PkgSource "dism" -Message "Installiert, aber sshd steht noch auf (sshdSvc.Status) (Admin-Terminal erforderlich)"
 }
 }
 }
