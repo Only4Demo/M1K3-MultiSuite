@@ -284,8 +284,7 @@
     },
     {
       "name": "lynx",
-      "cmd": "lynx",
-      "winget": "InvisibleIsland.Lynx"
+      "cmd": "lynx"
     },
     {
       "name": "curl",
