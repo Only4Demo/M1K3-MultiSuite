@@ -12,16 +12,6 @@ Plattformübergreifende Terminal-, Shell- und System-Setup-Suite für **macOS** 
 
 ---
 
-## Plattform-Galerie (`fastfetch` & M1K3-Prompt – 9 Plattformen)
-
-| 1. macOS Apple Silicon (`brew`) | 2. macOS Intel (`brew`) | 3. macOS MacPorts (`port`) |
-| :---: | :---: | :---: |
-| ![macOS Apple Silicon](docs/fastfetch-macos-arm.png) | ![macOS Intel](docs/fastfetch-macos-intel.png) | ![macOS MacPorts](docs/fastfetch-macos-ports.png) |
-| **4. Debian Linux (`apt`)** | **5. Ubuntu Linux (`apt`)** | **6. Linux Mint (`apt`)** |
-| ![Debian Linux](docs/fastfetch-debian.png) | ![Ubuntu Linux](docs/fastfetch-ubuntu.png) | ![Linux Mint](docs/fastfetch-mint.png) |
-| **7. Kali Linux (`apt`)** | **8. Mageia Linux (`urpmi`)** | **9. Windows 10 / 11 (`pwsh` / WT)** |
-| ![Kali Linux](docs/fastfetch-kali.png) | ![Mageia Linux](docs/fastfetch-mageia.png) | ![Windows 10/11](docs/fastfetch-windows.png) |
-
 ## Terminal-Vorschau (`btop` -> `fastfetch` -> M1K3-Prompt)
 
 Nach jedem interaktiven Login startet zunächst **`btop`**. Sobald `btop` mit `q` beendet wird, erscheint die Systemübersicht über **`fastfetch`** gefolgt vom einheitlichen **Oh-My-Posh-Prompt**:
