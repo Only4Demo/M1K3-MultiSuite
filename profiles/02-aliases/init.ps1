@@ -137,3 +137,38 @@ function help-m1k3 {
         $items | Format-Table -AutoSize
     }
 }
+
+
+function m1k3-test {
+    $e = [char]27
+    Write-Host "`n=== M1K3-MultiSuite ANSI 256-Color & TrueColor Terminal-Test ===" -ForegroundColor Cyan
+    Write-Host "Standard & High-Intensity (000-015):" -ForegroundColor DarkGray
+    for ($i = 0; $i -le 15; $i++) {
+        $fg = if ($i -ge 7 -and $i -ne 8 -and $i -ne 12) { 0 } else { 15 }
+        $num = $i.ToString("000")
+        Write-Host -NoNewline "$e[48;5;${i}m$e[38;5;${fg}m $num $e[0m"
+        if ($i -eq 7) { Write-Host "" }
+    }
+    Write-Host "`n`n216-Color Cube (016-231):" -ForegroundColor DarkGray
+    for ($i = 16; $i -le 231; $i++) {
+        $fg = if ((($i - 16) % 36) -ge 18) { 0 } else { 15 }
+        $num = $i.ToString("000")
+        Write-Host -NoNewline "$e[48;5;${i}m$e[38;5;${fg}m $num $e[0m"
+        if ((($i - 15) % 12) -eq 0) { Write-Host "" }
+    }
+    Write-Host "`nGrayscale Ramp (232-255):" -ForegroundColor DarkGray
+    for ($i = 232; $i -le 255; $i++) {
+        $fg = if ($i -ge 244) { 0 } else { 15 }
+        $num = $i.ToString("000")
+        Write-Host -NoNewline "$e[48;5;${i}m$e[38;5;${fg}m $num $e[0m"
+        if ($i -eq 243) { Write-Host "" }
+    }
+    Write-Host "`n`nTrueColor (24-Bit) & Nerd-Font Check:" -ForegroundColor DarkGray
+    for ($col = 0; $col -lt 60; $col++) {
+        $r = 255 - ($col * 4)
+        $g = $col * 4
+        $b = 128 + (($col % 30) * 4)
+        Write-Host -NoNewline "$e[48;2;${r};${g};${b}m $e[0m"
+    }
+    Write-Host "`n  macOS   Linux   Windows   Git   Folder   Admin   Ready`n" -ForegroundColor Green
+}

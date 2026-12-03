@@ -216,3 +216,34 @@ if command -v trip >/dev/null 2>&1; then
         return $rc
     }
 fi
+
+
+m1k3-test() {
+    printf "\n\033[1;36m=== M1K3-MultiSuite ANSI 256-Color & TrueColor Terminal-Test ===\033[0m\n"
+    printf "\033[90mStandard & High-Intensity (000-015):\033[0m\n"
+    for i in $(seq 0 15); do
+        fg=15; [ "$i" -ge 7 ] && [ "$i" -ne 8 ] && [ "$i" -ne 12 ] && fg=0
+        printf "\033[48;5;%sm\033[38;5;%sm %03d \033[0m" "$i" "$fg" "$i"
+        [ "$i" -eq 7 ] && printf "\n"
+    done
+    printf "\n\n\033[90m216-Color Cube (016-231):\033[0m\n"
+    for i in $(seq 16 231); do
+        fg=15; [ $(( (i - 16) % 36 )) -ge 18 ] && fg=0
+        printf "\033[48;5;%sm\033[38;5;%sm %03d \033[0m" "$i" "$fg" "$i"
+        [ $(( (i - 15) % 12 )) -eq 0 ] && printf "\n"
+    done
+    printf "\n\033[90mGrayscale Ramp (232-255):\033[0m\n"
+    for i in $(seq 232 255); do
+        fg=15; [ "$i" -ge 244 ] && fg=0
+        printf "\033[48;5;%sm\033[38;5;%sm %03d \033[0m" "$i" "$fg" "$i"
+        [ "$i" -eq 243 ] && printf "\n"
+    done
+    printf "\n\n\033[90mTrueColor (24-Bit) & Nerd-Font Check:\033[0m\n"
+    for col in $(seq 0 59); do
+        r=$(( 255 - col * 4 ))
+        g=$(( col * 4 ))
+        b=$(( 128 + (col % 30) * 4 ))
+        printf "\033[48;2;%s;%s;%sm \033[0m" "$r" "$g" "$b"
+    done
+    printf "\n\033[1;32m  macOS   Linux   Windows   Git   Folder   Admin   Ready\033[0m\n\n"
+}
