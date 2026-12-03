@@ -215,6 +215,10 @@ function m1k3-matrix {
         $cols = [Console]::WindowWidth; $rows = [Console]::WindowHeight
         $drops = for ($i = 0; $i -lt $cols; $i++) { $rng.Next(1, $rows) }
         while ($true) {
+            if ([Console]::KeyAvailable) {
+                $k = [Console]::ReadKey($true)
+                if ($k.Key -eq "Q" -or $k.Key -eq "Escape") { break }
+            }
             $sb = [System.Text.StringBuilder]::new()
             for ($x = 0; $x -lt $cols; $x++) {
                 $y = $drops[$x]

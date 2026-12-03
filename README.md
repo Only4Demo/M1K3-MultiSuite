@@ -148,7 +148,7 @@ M1K3-MultiSuite/
 
 | **`m1k3-net`** | Kompaktes Netzwerk-Dashboard (lokale IPs, Gateway, DNS, Public IP & lauschende Ports) |
 | **`m1k3-bench`** | Misst Shell-Startzeit, Disk-Write-Speed, DNS-Latenz und Internet-Downloadrate |
-| **`m1k3-matrix`** | Oldschool ANSI-Matrix-Regen direkt im Terminal (ohne Zusatzpakete, Beenden mit `Strg+C`) |
+| **`m1k3-matrix`** | Oldschool ANSI-Matrix-Regen direkt im Terminal (ohne Zusatzpakete, Beenden mit `q`, `Esc` oder `Strg+C`) |
 | **`upall`** | Aktualisiert alle System- und Paketmanager-Pakete (`brew`, `port`, `apt`, `dnf`, `urpmi`, `pacman`, `winget`) |
 | **`reload`** | Lädt das Shell-Profil (`~/.zshrc`, `~/.bashrc` oder `$PROFILE`) sofort neu |
 | **`lt` / `lta`** | Baumansicht des aktuellen Verzeichnisses mit Icons (`eza --tree`) |
