@@ -125,6 +125,11 @@ foreach ($st in $stagesToRun) {
     }
 }
 
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $isAdmin) {
+    Write-M1K3Log -Level "WARN" -Stage "Must2Have" -Module "openssh-server" -Action "SKIP" -Target "openssh-server" -PkgSource "windows-capability" -Message "Uebersprungen (Administrator-Rechte erforderlich)"
+} else {
+Write-Host "[SETUP] Pruefe/Installiere OpenSSH-Server (Windows Update / DISM - kann 1-3 Min. dauern)..." -ForegroundColor Cyan
 $sshCap = Get-WindowsCapability -Online -Name "OpenSSH.Server*" -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($sshCap -and $sshCap.State -ne "Installed") {
     Invoke-M1K3TrackedAction -Stage "Must2Have" -Module "openssh-server" -Action "INSTALL" -Target "openssh-server" -PkgSource "windows-capability" `
@@ -143,6 +148,7 @@ if ($sshCap -and $sshCap.State -ne "Installed") {
     Start-Service sshd -ErrorAction SilentlyContinue
     Set-Service -Name sshd -StartupType Automatic -ErrorAction SilentlyContinue
     Write-M1K3Log -Level "INFO" -Stage "Must2Have" -Module "openssh-server" -Action "CHECK" -Target "openssh-server" -PkgSource "windows-capability" -Message "Bereits installiert (sshd aktiv)"
+}
 }
 
 Update-M1K3SessionPath
