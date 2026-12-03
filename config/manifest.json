@@ -214,7 +214,7 @@
     {
       "name": "trippy",
       "cmd": "trip",
-      "winget": "fujiapple852.trippy",
+      "winget": "FujiApple.Trippy",
       "port": "trippy",
       "brew": "trippy",
       "apt": null,
@@ -285,7 +285,7 @@
     {
       "name": "lynx",
       "cmd": "lynx",
-      "winget": "Lynx.Lynx"
+      "winget": "InvisibleIsland.Lynx"
     },
     {
       "name": "curl",
