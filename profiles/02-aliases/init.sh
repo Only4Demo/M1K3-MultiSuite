@@ -102,32 +102,34 @@ m1k3-ssh() {
 
 m1k3-weather() {
     local city="${*:-Muenchen}"
+    local q="${city// /+}"
     local out
-    out=$(curl -fsSL -A "curl/8.0" --max-time 6 "https://wttr.in{city// /+}?format=3&lang=de" 2>/dev/null)
-    if [[ -n "$out" && "$out" != *"Unknown location"* ]]; then
+    out=$(curl -fsSL -A "curl/8.0" --max-time 6 "https://wttr.in{q}?format=3&lang=de" 2>/dev/null)
+    if [[ -n "$out" && "$out" != *"Unknown"* && "$out" != *"<html"* ]]; then
         printf "%s\n" "$out"
-    else
-        python3 - "$city" << 'PYW'
-import json, ssl, sys, urllib.parse, urllib.request
-ctx = ssl._create_unverified_context()
-city = sys.argv[1]
-try:
-    g = json.loads(urllib.request.urlopen(f"https://open-meteo.com{urllib.parse.quote(city)}&count=1&language=de", context=ctx, timeout=5).read())
-    r = g["results"][0]
-    w = json.loads(urllib.request.urlopen(f"https://open-meteo.com{r['latitude']}&longitude={r['longitude']}&current_weather=true", context=ctx, timeout=5).read())["current_weather"]
-    print(f"{r['name']}: {w['temperature']}°C, Wind {w['windspeed']} km/h")
-except Exception:
-    print("Wetterdaten nicht erreichbar.")
-PYW
+        return 0
     fi
+    local geo lat lon name temp wind
+    geo=$(curl -fsSL --max-time 6 "https://open-meteo.com{q}&count=1&language=de" 2>/dev/null)
+    lat=$(printf "%s" "$geo" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["results"][0]["latitude"])' 2>/dev/null)
+    lon=$(printf "%s" "$geo" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["results"][0]["longitude"])' 2>/dev/null)
+    name=$(printf "%s" "$geo" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["results"][0]["name"])' 2>/dev/null)
+    if [[ -n "$lat" && -n "$lon" ]]; then
+        out=$(curl -fsSL --max-time 6 "https://open-meteo.com{lat}&longitude=${lon}&current_weather=true" 2>/dev/null)
+        temp=$(printf "%s" "$out" | python3 -c 'import json,sys; print(json.load(sys.stdin)["current_weather"]["temperature"])' 2>/dev/null)
+        wind=$(printf "%s" "$out" | python3 -c 'import json,sys; print(json.load(sys.stdin)["current_weather"]["windspeed"])' 2>/dev/null)
+        [[ -n "$temp" ]] && printf "%s: %s°C, Wind %s km/h\n" "$name" "$temp" "$wind" && return 0
+    fi
+    printf "Wetterdaten nicht erreichbar.\n"
 }
 
 m1k3-qr() {
     if [[ -z "$1" ]]; then printf "Verwendung: m1k3-qr <Text oder URL>\n"; return 1; fi
     if command -v qrencode >/dev/null 2>&1; then
         qrencode -t UTF8 "$*"
-    else
-        local txt="$*"
-        curl -fsSLg -A "curl/8.0" --max-time 6 "https://qrenco.de{txt// /+}"
+        return 0
     fi
+    local q
+    q=$(printf "%s" "$*" | tr ' ' '+')
+    curl -fsSLg -A "curl/8.0" --max-time 6 "https://qrenco.de{q}"
 }
