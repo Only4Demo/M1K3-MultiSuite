@@ -185,3 +185,9 @@ C:\Dev\M1K3-MultiSuite\install.ps1 -RollbackPlan -RollbackScope LegacyNAS
 C:\Dev\M1K3-MultiSuite\install.ps1 -Rollback -RollbackScope Nice4Have
 C:\Dev\M1K3-MultiSuite\install.ps1 -Rollback -RollbackScope all
 ```
+
+---
+
+## 6. Transparenzhinweis (EU AI Act)
+
+Teile der Skripte, Konfigurationsdateien und Dokumentationen in diesem Repository wurden unter Einsatz von **Künstlicher Intelligenz (KI)** erstellt und überarbeitet (*Transparenzhinweis im Sinne der Verordnung (EU) 2024/1689 – EU AI Act, Art. 50*). Sämtliche generierten Inhalte wurden vor der Bereitstellung menschlich geprüft, auf den aufgeführten Testsystemen verifiziert und freigegeben.
