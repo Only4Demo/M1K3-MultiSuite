@@ -32,7 +32,7 @@ m1k3-logs() {
     ls -lh "${M1K3_MS_ROOT}/logs/"
 }
 
-m1k3-doctor() {
+m1k3-matrix() {
     command -v cmatrix >/dev/null 2>&1 && { cmatrix -b -C green; return; }
     python3 -c '
 import random, select, shutil, sys, termios, time, tty
@@ -178,4 +178,94 @@ reload() {
         source "$HOME/.bashrc"
         printf "\033[1;32m[OK] Bash-Profil neu geladen.\033[0m\n"
     fi
+}
+
+
+m1k3-doctor() {
+    printf "\n\033[1;36m=== M1K3-MultiSuite System-Check (%s) ===\033[0m\n" "$(hostname)"
+    for tool in git oh-my-posh btop fastfetch eza fzf zoxide bat rg fd yazi mc lazygit trippy mosh kitty; do
+        if command -v "$tool" >/dev/null 2>&1; then
+            printf "  \033[1;32m[OK]\033[0m    %-15s -> %s\n" "$tool" "$(command -v "$tool")"
+        else
+            printf "  \033[1;33m[FEHLT]\033[0m %-15s\n" "$tool"
+        fi
+    done
+    printf "\n"
+}
+
+help-m1k3() {
+    printf "\n\033[1;36m=== M1K3-MultiSuite Befehls-Cheatsheet ===\033[0m\n"
+    printf "  \033[1;33mSuite:\033[0m     m1k3-update | m1k3-doctor | m1k3-logs | reload | upall\n"
+    printf "  \033[1;33mTools:\033[0m     m1k3-test | m1k3-net | m1k3-bench | m1k3-matrix | m1k3-ports | m1k3-ssh | m1k3-weather | m1k3-qr\n"
+    printf "  \033[1;33mAlltag:\033[0m    ll / la / lt / lta | cat (bat) | grep (rg) | lg (lazygit) | yz (yazi) | ff (fastfetch)\n\n"
+}
+
+upall() {
+    echo "Aktualisiere Systempakete..."
+    if command -v brew >/dev/null 2>&1; then brew update && brew upgrade; fi
+    if command -v port >/dev/null 2>&1; then sudo port selfupdate && sudo port upgrade outdated; fi
+    if command -v apt-get >/dev/null 2>&1; then sudo apt-get update && sudo apt-get upgrade -y; fi
+    if command -v dnf >/dev/null 2>&1; then sudo dnf upgrade --refresh -y; fi
+    if command -v urpmi >/dev/null 2>&1; then sudo urpmi.update -a && sudo urpmi --auto-update; fi
+    if command -v pacman >/dev/null 2>&1; then sudo pacman -Syu --noconfirm; fi
+}
+
+m1k3-test() {
+    printf "\n\033[1;36m=== M1K3-MultiSuite ANSI 256-Color & TrueColor Terminal-Test ===\033[0m\n"
+    printf "\033[90mStandard & High-Intensity (000-015):\033[0m\n"
+    for i in $(seq 0 15); do
+        fg=15; [ "$i" -ge 7 ] && [ "$i" -ne 8 ] && [ "$i" -ne 12 ] && fg=0
+        printf "\033[48;5;%sm\033[38;5;%sm %03d \033[0m" "$i" "$fg" "$i"
+        [ "$i" -eq 7 ] && printf "\n"
+    done
+    printf "\n\n\033[90m216-Color Cube (016-231):\033[0m\n"
+    for i in $(seq 16 231); do
+        fg=15; [ $(( (i - 16) % 36 )) -ge 18 ] && fg=0
+        printf "\033[48;5;%sm\033[38;5;%sm %03d \033[0m" "$i" "$fg" "$i"
+        [ $(( (i - 15) % 12 )) -eq 0 ] && printf "\n"
+    done
+    printf "\n\033[90mGrayscale Ramp (232-255):\033[0m\n"
+    for i in $(seq 232 255); do
+        fg=15; [ "$i" -ge 244 ] && fg=0
+        printf "\033[48;5;%sm\033[38;5;%sm %03d \033[0m" "$i" "$fg" "$i"
+        [ "$i" -eq 243 ] && printf "\n"
+    done
+    printf "\n\n\033[90mTrueColor (24-Bit) & Nerd-Font Check:\033[0m\n"
+    for col in $(seq 0 59); do
+        r=$(( 255 - col * 4 )); g=$(( col * 4 )); b=$(( 128 + (col % 30) * 4 ))
+        printf "\033[48;2;%s;%s;%sm \033[0m" "$r" "$g" "$b"
+    done
+    printf "\n\033[1;32m  macOS   Linux   Windows   Git   Folder   Admin   Ready\033[0m\n\n"
+}
+
+m1k3-net() {
+    printf "\n\033[1;36m=== M1K3 Netzwerk-Steckbrief (%s) ===\033[0m\n" "$(hostname)"
+    if [[ "$(uname -s)" == "Darwin" ]]; then
+        printf "\033[1;33mLokale IPs:\033[0m  %s\n" "$(ifconfig | awk '/inet / && $2 != "127.0.0.1" {printf "%s ", $2}')"
+        printf "\033[1;33mGateway:\033[0m     %s\n" "$(route -n get default 2>/dev/null | awk '/gateway:/ {print $2}')"
+        printf "\033[1;33mDNS-Server:\033[0m  %s\n" "$(scutil --dns 2>/dev/null | awk '/nameserver\[[0-9]+\]/ {print $3}' | sort -u | tr '\n' ' ')"
+    else
+        printf "\033[1;33mLokale IPs:\033[0m  %s\n" "$(hostname -I 2>/dev/null || ip -4 -o addr show scope global | awk '{print $4}' | tr '\n' ' ')"
+        printf "\033[1;33mGateway:\033[0m     %s\n" "$(ip route 2>/dev/null | awk '/default/ {print $3; exit}')"
+        printf "\033[1;33mDNS-Server:\033[0m  %s\n" "$(awk '/^nameserver/ {print $2}' /etc/resolv.conf 2>/dev/null | tr '\n' ' ')"
+    fi
+    printf "\033[1;33mOpen Ports:\033[0m  "
+    if command -v ss >/dev/null 2>&1; then ss -tlnH 2>/dev/null | awk '{print $4}' | sed 's/.*://' | sort -nu | tr '\n' ' '
+    elif command -v lsof >/dev/null 2>&1; then lsof -iTCP -sTCP:LISTEN -nP 2>/dev/null | awk 'NR>1 {print $9}' | sed 's/.*://' | sort -nu | tr '\n' ' '; fi
+    printf "\n\n"
+}
+
+m1k3-bench() {
+    printf "\n\033[1;36m=== M1K3 Quick-Benchmark (%s) ===\033[0m\n" "$(hostname)"
+    local t0 t1 tmpf
+    t0=$(python3 -c 'import time; print(int(time.time()*1000))')
+    "${SHELL:-/bin/sh}" -i -c 'exit' >/dev/null 2>&1 || true
+    t1=$(python3 -c 'import time; print(int(time.time()*1000))')
+    printf "\033[1;33mShell-Start:\033[0m  %s ms\n" "$((t1 - t0))"
+    tmpf="$(mktemp /tmp/m1k3_bench.XXXXXX)"
+    t0=$(python3 -c 'import time; print(time.time())')
+    dd if=/dev/zero of="$tmpf" bs=1048576 count=64 >/dev/null 2>&1
+    t1=$(python3 -c 'import time; print(time.time())'); rm -f "$tmpf"
+    python3 -c "dt=max(float('$t1')-float('$t0'),0.001); print(f'[1;33mDisk-Write:[0m   {64/dt:.1f} MB/s (64 MB)
+')"
 }
