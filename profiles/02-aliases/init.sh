@@ -165,3 +165,5 @@ m1k3-qr() {
     u="${u}qrenco.de/${q}"
     command curl -fsSLg -A "curl/8.0" --max-time 6 "$u"
 }
+
+[ "$TERM_PROGRAM" = "Apple_Terminal" ] && command -v btop >/dev/null 2>&1 && alias btop="btop --low-color"
