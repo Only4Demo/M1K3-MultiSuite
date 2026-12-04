@@ -54,3 +54,28 @@ if [ -n "$BASH_VERSION" ]; then
         bind 'set completion-ignore-case on' 2>/dev/null || true
     fi
 fi
+
+# Zsh: Geteilte Live-History, zsh-autosuggestions (Homebrew, MacPorts & Linux) & Prefix-Suche auf Pfeil hoch/runter
+if [ -n "$ZSH_VERSION" ]; then
+    export HISTFILE="${HISTFILE:-$HOME/.zsh_history}"
+    export HISTSIZE=50000
+    export SAVEHIST=100000
+    setopt SHARE_HISTORY INC_APPEND_HISTORY HIST_IGNORE_ALL_DUPS HIST_REDUCE_BLANKS HIST_FIND_NO_DUPS 2>/dev/null || true
+
+    for _zas in         "/opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh"         "/usr/local/share/zsh-autosuggestions/zsh-autosuggestions.zsh"         "/opt/local/share/zsh-autosuggestions/zsh-autosuggestions.zsh"         "/usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh"; do
+        if [ -r "$_zas" ]; then
+            source "$_zas"
+            ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+            break
+        fi
+    done
+    unset _zas
+
+    autoload -Uz up-line-or-beginning-search down-line-or-beginning-search 2>/dev/null || true
+    zle -N up-line-or-beginning-search 2>/dev/null || true
+    zle -N down-line-or-beginning-search 2>/dev/null || true
+    bindkey "^[[A" up-line-or-beginning-search 2>/dev/null || true
+    bindkey "^[[B" down-line-or-beginning-search 2>/dev/null || true
+    bindkey "^[OA" up-line-or-beginning-search 2>/dev/null || true
+    bindkey "^[OB" down-line-or-beginning-search 2>/dev/null || true
+fi
