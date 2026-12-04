@@ -7,6 +7,7 @@ case "$-" in
             fi
             if command -v btop >/dev/null 2>&1; then
                 btop
+                clear
             fi
             if command -v fastfetch >/dev/null 2>&1; then
                 fastfetch

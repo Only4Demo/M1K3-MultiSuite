@@ -5,6 +5,7 @@ if (([Environment]::UserInteractive -or $env:SSH_CONNECTION -or $env:SSH_TTY) -a
     }
     if (Get-Command btop -ErrorAction SilentlyContinue) {
         btop
+        Clear-Host
     }
     if (Get-Command fastfetch -ErrorAction SilentlyContinue) {
         fastfetch
