@@ -307,7 +307,8 @@
     {
       "name": "lynx",
       "cmd": "lynx",
-      "apt": "lynx"
+      "apt": "lynx",
+      "port": "lynx"
     },
     {
       "name": "curl",
@@ -405,7 +406,6 @@
       "name": "iterm2",
       "cmd": null,
       "winget": null,
-      "port": "iTerm2",
       "brew": "iterm2",
       "apt": null,
       "dnf": null,
@@ -435,7 +435,7 @@
       "name": "wireshark",
       "cmd": "wireshark",
       "winget": "WiresharkFoundation.Wireshark",
-      "port": "wireshark",
+      "port": "wireshark4",
       "brew": "wireshark",
       "apt": "wireshark",
       "dnf": "wireshark",
