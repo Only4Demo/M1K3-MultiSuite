@@ -2,7 +2,7 @@ param(
     [string]$Stage = "Must2Have"
 )
 $ErrorActionPreference = "Stop"
-$RepoUrl = "https://github.com" + "/Only4Demo/M1K3-MultiSuite.git"
+$RepoUrl = "https://" + "://github.com"
 $DestDir = "C:\Dev\M1K3-MultiSuite"
 
 Write-Host "=== M1K3-MultiSuite Windows Bootstrap (Stage: $Stage) ===" -ForegroundColor Cyan
