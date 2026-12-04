@@ -66,6 +66,7 @@ _, rb_path = sys.argv
 with open(rb_path, encoding="utf-8") as f:
     lines = [json.loads(line) for line in f if line.strip()]
 for entry in reversed(lines):
+        if isinstance(entry, dict) and entry.get("platform") and ("macos" if __import__("sys").platform=="darwin" else "linux") not in [p.lower() for p in entry.get("platform")]: continue
     cmd = entry.get("rollback_cmd")
     if cmd:
         print(f"[ROLLBACK] Fuehre aus: {cmd}")
