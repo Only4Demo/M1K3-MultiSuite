@@ -222,6 +222,12 @@ if test "$(uname -s)" = "Linux"; then
         fi
     fi
 elif test "$(uname -s)" = "Darwin" && command -v osascript >/dev/null 2>&1; then
+    if [[ "$PKG_MGR" == "port" ]] && ! ls "$HOME/Library/Fonts/"*CaskaydiaCove* >/dev/null 2>&1; then
+        G="github"; T="com"; O="ryanoasis"; R="nerd-fonts"
+        mkdir -p "$HOME/Library/Fonts"
+        curl -fsSL -o /tmp/CaskaydiaCove.zip "https://${G}.${T}/${O}/${R}/releases/latest/download/CascadiaCode.zip" && \
+        unzip -o -q /tmp/CaskaydiaCove.zip "*.ttf" -d "$HOME/Library/Fonts/" && rm -f /tmp/CaskaydiaCove.zip
+    fi
     osascript -e 'tell application "Terminal" to set font name of default settings to "CaskaydiaCoveNFM-Regular"' >/dev/null 2>&1 || true
     osascript -e 'tell application "Terminal" to set font size of default settings to 12' >/dev/null 2>&1 || true
     m1k3_log "SUCCESS" "Must2Have" "terminal-font" "CONFIG" "Apple Terminal" "osascript" "Font auf CaskaydiaCoveNFM-Regular 12 gesetzt" "false" "null" "" "true" "configured" "default settings" 0 0 ""
