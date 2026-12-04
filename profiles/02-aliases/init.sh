@@ -167,3 +167,15 @@ m1k3-qr() {
 }
 
 [ "$TERM_PROGRAM" = "Apple_Terminal" ] && command -v btop >/dev/null 2>&1 && alias btop="btop --low-color"
+
+
+reload() {
+    unset M1K3_AUTOSTART_DONE
+    if [ -n "$ZSH_VERSION" ] && [ -f "$HOME/.zshrc" ]; then
+        source "$HOME/.zshrc"
+        printf "\033[1;32m[OK] Zsh-Profil neu geladen.\033[0m\n"
+    elif [ -n "$BASH_VERSION" ] && [ -f "$HOME/.bashrc" ]; then
+        source "$HOME/.bashrc"
+        printf "\033[1;32m[OK] Bash-Profil neu geladen.\033[0m\n"
+    fi
+}
