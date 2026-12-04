@@ -254,7 +254,7 @@ if ($wtSettings) {
         if (-not (Get-M1K3Prop $wtJson.profiles "defaults")) {
             $wtJson.profiles | Add-Member -NotePropertyName "defaults" -NotePropertyValue ([PSCustomObject]@{}) -Force
         }
-        $wtJson.profiles.defaults | Add-Member -NotePropertyName "font" -NotePropertyValue ([PSCustomObject]@{ face = "CaskaydiaCove Nerd Font Mono" }) -Force
+        $wtJson.profiles.defaults | Add-Member -NotePropertyName "font" -NotePropertyValue ([PSCustomObject]@{ face = "CaskaydiaCove Nerd Font Mono"; size = 13 }) -Force
         $wtJson | Add-Member -NotePropertyName "initialCols" -NotePropertyValue 112 -Force
         $wtJson | Add-Member -NotePropertyName "initialRows" -NotePropertyValue 32 -Force
         $wtJson | Add-Member -NotePropertyName "startOnUserLogin" -NotePropertyValue $false -Force
@@ -276,7 +276,7 @@ if ($wtSettings) {
         }
         $wtJson | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $wtSettings.FullName -Encoding UTF8
         Write-M1K3Log -Level "SUCCESS" -Stage "Must2Have" -Module "terminal-font" -Action "CONFIG" -Target "Windows Terminal" -PkgSource "json" `
-            -Message "Font auf CaskaydiaCove Nerd Font Mono, Groesse 112x32 und Autostart gesetzt" -StateBefore @{ installed = $false; config_backup = $bakWt } -StateAfter @{ installed = $true; config_path = $wtSettings.FullName }
+            -Message "Font auf CaskaydiaCove Nerd Font Mono (13pt), Groesse 112x32 und Autostart gesetzt" -StateBefore @{ installed = $false; config_backup = $bakWt } -StateAfter @{ installed = $true; config_path = $wtSettings.FullName }
         New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "M1K3-WindowsTerminal" -Value "wt.exe" -PropertyType String -Force -ErrorAction SilentlyContinue | Out-Null
     } catch {
         Write-M1K3Log -Level "WARN" -Stage "Must2Have" -Module "terminal-font" -Action "CONFIG" -Target "Windows Terminal" -PkgSource "json" -Message "Konnte settings.json nicht anpassen: $($_.Exception.Message)"
