@@ -32,7 +32,7 @@ m1k3-logs() {
     ls -lh "${M1K3_MS_ROOT}/logs/"
 }
 
-m1k3-doctor / m1k3-test / m1k3-net / m1k3-bench / m1k3-matrix / m1k3-ports / m1k3-ssh / m1k3-weather / m1k3-qr() {
+m1k3-doctor() {
     command -v cmatrix >/dev/null 2>&1 && { cmatrix -b -C green; return; }
     python3 -c '
 import random, select, shutil, sys, termios, time, tty
