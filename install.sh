@@ -271,3 +271,11 @@ m1k3_log "SUCCESS" "$STAGE" "installer" "FINISH" "M1K3-MultiSuite" "$PM" "Deploy
 if grep -Eq "profile-hook|terminal-font|CaskaydiaCoveNFM" "${M1K3_MS_TXT_LOG:-}" 2>/dev/null; then
     printf "\n\033[5;1;33m>>> WICHTIG: Bitte Terminal-App komplett neu starten (bzw. 'reload' ausfuehren), damit Shell & Nerd-Font aktiv werden! <<<\033[0m\n\n"
 fi
+
+
+# Unter Linux sicherstellen, dass sshd aktiv ist, wenn openssh-server installiert wurde
+if [[ "$(uname -s)" == "Linux" ]] && command -v systemctl >/dev/null 2>&1; then
+    if systemctl list-unit-files | grep -qE '^ssh(d)?\.service'; then
+        sudo systemctl enable --now ssh 2>/dev/null || sudo systemctl enable --now sshd 2>/dev/null || true
+    fi
+fi

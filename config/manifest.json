@@ -88,6 +88,18 @@
       "apt": "kitty",
       "dnf": "kitty",
       "pacman": "kitty"
+    },
+    {
+      "name": "openssh-server",
+      "apt": "openssh-server",
+      "dnf": "openssh-server",
+      "urpmi": "openssh-server",
+      "pacman": "openssh",
+      "winget": "Microsoft.OpenSSH.Preview",
+      "platform": [
+        "linux",
+        "windows"
+      ]
     }
   ],
   "Nice4Have": [
@@ -254,11 +266,9 @@
       "name": "gsudo",
       "cmd": "gsudo",
       "winget": "gerardog.gsudo",
-      "port": null,
-      "brew": null,
-      "apt": null,
-      "dnf": null,
-      "pacman": null
+      "platform": [
+        "windows"
+      ]
     },
     {
       "name": "webmin",
@@ -270,17 +280,26 @@
     {
       "name": "nmap",
       "cmd": "nmap",
-      "winget": "Insecure.Nmap"
+      "winget": "Insecure.Nmap",
+      "platform": [
+        "windows"
+      ]
     },
     {
       "name": "7zip",
       "cmd": "7z",
-      "winget": "7zip.7zip"
+      "winget": "7zip.7zip",
+      "platform": [
+        "windows"
+      ]
     },
     {
       "name": "nano",
       "cmd": "nano",
-      "winget": "GNU.Nano"
+      "winget": "GNU.Nano",
+      "platform": [
+        "windows"
+      ]
     },
     {
       "name": "lynx",
@@ -289,17 +308,26 @@
     {
       "name": "curl",
       "cmd": "curl",
-      "winget": "cURL.cURL"
+      "winget": "cURL.cURL",
+      "platform": [
+        "windows"
+      ]
     },
     {
       "name": "iperf3",
       "cmd": "iperf3",
-      "winget": "ar51an.iPerf3"
+      "winget": "ar51an.iPerf3",
+      "platform": [
+        "windows"
+      ]
     },
     {
       "name": "sysinternals",
       "cmd": "procexp",
-      "winget": "Microsoft.Sysinternals.Suite"
+      "winget": "Microsoft.Sysinternals.Suite",
+      "platform": [
+        "windows"
+      ]
     }
   ],
   "LinuxReleaseFallbacks": [
@@ -440,47 +468,74 @@
     {
       "name": "powertoys",
       "cmd": "",
-      "winget": "Microsoft.PowerToys"
+      "winget": "Microsoft.PowerToys",
+      "platform": [
+        "windows"
+      ]
     },
     {
       "name": "thonny",
       "cmd": "",
-      "winget": "AivarAnnamaa.Thonny"
+      "winget": "AivarAnnamaa.Thonny",
+      "platform": [
+        "windows"
+      ]
     },
     {
       "name": "wiztree",
       "cmd": "",
-      "winget": "AntibodySoftware.WizTree"
+      "winget": "AntibodySoftware.WizTree",
+      "platform": [
+        "windows"
+      ]
     },
     {
       "name": "winscp",
       "cmd": "",
-      "winget": "WinSCP.WinSCP"
+      "winget": "WinSCP.WinSCP",
+      "platform": [
+        "windows"
+      ]
     },
     {
       "name": "mremoteng",
       "cmd": "",
-      "winget": "mRemoteNG.mRemoteNG"
+      "winget": "mRemoteNG.mRemoteNG",
+      "platform": [
+        "windows"
+      ]
     },
     {
       "name": "everything",
       "cmd": "",
-      "winget": "voidtools.Everything"
+      "winget": "voidtools.Everything",
+      "platform": [
+        "windows"
+      ]
     },
     {
       "name": "diskgenius",
       "cmd": "",
-      "winget": "Eassos.DiskGenius"
+      "winget": "Eassos.DiskGenius",
+      "platform": [
+        "windows"
+      ]
     },
     {
       "name": "libreoffice",
       "cmd": "",
-      "winget": "TheDocumentFoundation.LibreOffice"
+      "winget": "TheDocumentFoundation.LibreOffice",
+      "platform": [
+        "windows"
+      ]
     },
     {
       "name": "paintdotnet",
       "cmd": "",
-      "winget": "dotPDN.PaintDotNet"
+      "winget": "dotPDN.PaintDotNet",
+      "platform": [
+        "windows"
+      ]
     }
   ]
 }
