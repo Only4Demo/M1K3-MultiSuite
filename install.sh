@@ -238,7 +238,7 @@ elif test "$(uname -s)" = "Darwin" && command -v osascript >/dev/null 2>&1; then
         unzip -o -q /tmp/CaskaydiaCove.zip "*.ttf" -d "$HOME/Library/Fonts/" && rm -f /tmp/CaskaydiaCove.zip
     fi
     osascript -e 'tell application "Terminal" to set font name of default settings to "CaskaydiaCoveNFM-Regular"' >/dev/null 2>&1 || true
-    osascript -e 'tell application "Terminal" to set font size of default settings to 12' >/dev/null 2>&1 || true
+    osascript -e 'tell application "Terminal" to set font size of default settings to 13' >/dev/null 2>&1 || true
     m1k3_log "SUCCESS" "Must2Have" "terminal-font" "CONFIG" "Apple Terminal" "osascript" "Font auf CaskaydiaCoveNFM-Regular 13 gesetzt" "false" "null" "" "true" "configured" "default settings" 0 0 ""
 fi
 
