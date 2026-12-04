@@ -226,8 +226,8 @@ if test "$(uname -s)" = "Linux"; then
         if test -n "$def_prof"; then
             prof_path="org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profiles:/:${def_prof}/"
             gsettings set "$prof_path" use-system-font false 2>/dev/null || true
-            gsettings set "$prof_path" font "CaskaydiaCove Nerd Font Mono 12" 2>/dev/null || true
-            m1k3_log "SUCCESS" "Must2Have" "terminal-font" "CONFIG" "GNOME Terminal" "gsettings" "Font auf CaskaydiaCove Nerd Font Mono 12 gesetzt" "false" "null" "" "true" "configured" "$def_prof" 0 0 ""
+            gsettings set "$prof_path" font "CaskaydiaCove Nerd Font Mono 13" 2>/dev/null || true
+            m1k3_log "SUCCESS" "Must2Have" "terminal-font" "CONFIG" "GNOME Terminal" "gsettings" "Font auf CaskaydiaCove Nerd Font Mono 13 gesetzt" "false" "null" "" "true" "configured" "$def_prof" 0 0 ""
         fi
     fi
 elif test "$(uname -s)" = "Darwin" && command -v osascript >/dev/null 2>&1; then
@@ -239,7 +239,7 @@ elif test "$(uname -s)" = "Darwin" && command -v osascript >/dev/null 2>&1; then
     fi
     osascript -e 'tell application "Terminal" to set font name of default settings to "CaskaydiaCoveNFM-Regular"' >/dev/null 2>&1 || true
     osascript -e 'tell application "Terminal" to set font size of default settings to 12' >/dev/null 2>&1 || true
-    m1k3_log "SUCCESS" "Must2Have" "terminal-font" "CONFIG" "Apple Terminal" "osascript" "Font auf CaskaydiaCoveNFM-Regular 12 gesetzt" "false" "null" "" "true" "configured" "default settings" 0 0 ""
+    m1k3_log "SUCCESS" "Must2Have" "terminal-font" "CONFIG" "Apple Terminal" "osascript" "Font auf CaskaydiaCoveNFM-Regular 13 gesetzt" "false" "null" "" "true" "configured" "default settings" 0 0 ""
 fi
 
 if [ "$(uname -s)" = "Linux" ] && [ "$STAGE_LOWER" = "nice4have" -o "$STAGE_LOWER" = "nice2have" -o "$STAGE_LOWER" = "addonapps" ]; then python3 "$M1K3_MS_ROOT/core/linux-fallbacks.py" || true; fi
