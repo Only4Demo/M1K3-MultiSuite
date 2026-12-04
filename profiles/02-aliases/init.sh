@@ -70,7 +70,7 @@ m1k3-ports() {
     if [[ "$(uname -s)" == "Darwin" ]]; then
         list=$(lsof -iTCP -sTCP:LISTEN -nP 2>/dev/null | awk 'NR>1 {p=$9; sub(/.*:/,"",p); printf "Port %-6s | PID %-7s | %s\n", p, $2, $1}' | sort -u)
     else
-        list=$(ss -tlnpH 2>/dev/null | awk '{match($0,/pid=([0-9]+)/,p); match($0,/"([^"]+)"/,n); sub(/.*:/,"",$4); printf "Port %-6s | PID %-7s | %s\n", $4, (p[1]?p[1]:"-"), (n[1]?n[1]:"system")}' | sort -u)
+        list=$(ss -tlnpH 2>/dev/null | python3 -c 'import re,sys; [print(f"Port {l.split()[3].rsplit(":",1)[-1]:<6} | PID {(re.search(r"pid=(\d+)",l) or [0,"-"])[1]:<7} | {(re.search(r"\"([^\"]+)\"",l) or [0,"system"])[1]}") for l in sys.stdin if len(l.split())>=4]' | sort -u)
     fi
     if command -v fzf >/dev/null 2>&1 && [[ -n "$list" ]]; then
         sel=$(printf "%s\n" "$list" | fzf --height=40% --reverse --header="Enter = Prozess per kill -9 beenden | Esc = Nur anzeigen")
@@ -268,6 +268,5 @@ m1k3-bench() {
     t0=$(python3 -c 'import time; print(time.time())')
     dd if=/dev/zero of="$tmpf" bs=1048576 count=64 >/dev/null 2>&1
     t1=$(python3 -c 'import time; print(time.time())'); rm -f "$tmpf"
-    python3 -c "dt=max(float('$t1')-float('$t0'),0.001); print(f'[1;33mDisk-Write:[0m   {64/dt:.1f} MB/s (64 MB)
-')"
+    python3 -c 'import sys; dt=max(float(sys.argv[2])-float(sys.argv[1]),0.001); print(f"\033[1;33mDisk-Write:\033[0m   {64/dt:.1f} MB/s (64 MB)\n")' "$t0" "$t1"
 }
