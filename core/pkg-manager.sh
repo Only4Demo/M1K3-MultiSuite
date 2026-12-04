@@ -56,7 +56,7 @@ m1k3_install_pkg() {
     case "$pm" in
         port)   install_cmd="sudo port -N install $pkg_id"; rollback_cmd="sudo port uninstall $pkg_id" ;;
         brew)   install_cmd="brew install $pkg_id"; rollback_cmd="brew uninstall $pkg_id"; test "$name" = "wireshark" && rollback_cmd="brew uninstall --cask wireshark-chmodbpf; brew uninstall wireshark-app $pkg_id" ;;
-        apt)    install_cmd="sudo apt-get install -y $pkg_id"; rollback_cmd="sudo apt-get remove -y $pkg_id" ;;
+        apt)    install_cmd="sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $pkg_id"; test "$name" = "wireshark" && install_cmd="echo wireshark-common wireshark-common/install-setuid boolean true | sudo debconf-set-selections; $install_cmd; sudo usermod -aG wireshark $USER"; rollback_cmd="sudo apt-get remove -y $pkg_id" ;;
         dnf)    install_cmd="sudo dnf install -y $pkg_id"; rollback_cmd="sudo dnf remove -y $pkg_id" ;;
         pacman) install_cmd="sudo pacman -S --noconfirm $pkg_id"; rollback_cmd="sudo pacman -R --noconfirm $pkg_id" ;;
     esac
