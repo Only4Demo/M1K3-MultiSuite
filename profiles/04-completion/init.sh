@@ -36,3 +36,21 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
 eval "$(zoxide init bash)"
 fi
 fi
+
+# Bash: Prefix-History-Suche (Pfeil hoch/runter filtert nach getipptem Befehl wie scp) & grosse Live-History
+if [ -n "$BASH_VERSION" ]; then
+    export HISTSIZE=50000
+    export HISTFILESIZE=100000
+    export HISTCONTROL=ignoredups:erasedups
+    shopt -s histappend 2>/dev/null || true
+    case "$PROMPT_COMMAND" in
+        *"history -a"*) ;;
+        *) export PROMPT_COMMAND="history -a; history -n${PROMPT_COMMAND:+; $PROMPT_COMMAND}" ;;
+    esac
+    if [[ $- == *i* ]]; then
+        bind '"\e[A": history-search-backward' 2>/dev/null || true
+        bind '"\e[B": history-search-forward' 2>/dev/null || true
+        bind 'set show-all-if-ambiguous on' 2>/dev/null || true
+        bind 'set completion-ignore-case on' 2>/dev/null || true
+    fi
+fi
