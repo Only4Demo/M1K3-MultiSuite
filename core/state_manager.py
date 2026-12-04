@@ -55,6 +55,10 @@ elif cmd == "plan":
         to_remove = [x for x in items if x.get("id", "").lower() == scope.lower()]
 
     print(f"=== M1K3-MultiSuite Rollback-Plan ({host} | Scope: {scope}) ===")
+    protected_remote = {"openssh-server", "openssh", "mosh"}
+    if scope.lower() in ("all", "last", "must2have", "nice4have", "addonapps", "legacynas"):
+        to_remove = [x for x in to_remove if x.get("id", "").lower() not in protected_remote]
+
     if not to_remove:
         print("Keine installierten Komponenten fuer diesen Scope im State gefunden.")
         sys.exit(0)
@@ -79,6 +83,10 @@ elif cmd == "rollback":
         to_remove = [x for x in items if x.get("stage", "").lower() == scope.lower()]
     else:
         to_remove = [x for x in items if x.get("id", "").lower() == scope.lower()]
+
+    protected_remote = {"openssh-server", "openssh", "mosh"}
+    if scope.lower() in ("all", "last", "must2have", "nice4have", "addonapps", "legacynas"):
+        to_remove = [x for x in to_remove if x.get("id", "").lower() not in protected_remote]
 
     if not to_remove:
         print(f"[INFO] Keine passenden Eintraege fuer Scope '{scope}' gefunden.")
