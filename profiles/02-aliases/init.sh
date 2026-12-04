@@ -114,7 +114,7 @@ for h in sorted(hosts):
 PYS
 )
     if [[ -z "$hosts" ]]; then
-        printf "\033[1;33mKeine SSH-Hosts in ~/.ssh/config oder known_hosts gefunden.\033[0m\n"
+        printf "\033[1;33mKeine Klartext-SSH-Hosts gefunden (Linux hasht known_hosts mit HashKnownHosts yes). Tipp: Hosts in ~/.ssh/config eintragen.\033[0m\n"
         return 1
     fi
     if command -v fzf >/dev/null 2>&1; then
