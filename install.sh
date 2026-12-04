@@ -100,7 +100,11 @@ import json, sys
 _, manifest_path, stage_name, pm_name = sys.argv
 with open(manifest_path, encoding="utf-8") as f:
     data = json.load(f)
+cur_os = "macos" if sys.platform == "darwin" else "linux"
 for item in data.get(stage_name, []):
+    plats = item.get("platform")
+    if plats and cur_os not in [p.lower() for p in plats]:
+        continue
     name = item.get("name") or "null"
     cmd = item.get("cmd") or "null"
     pkg = item.get(pm_name) or "null"
