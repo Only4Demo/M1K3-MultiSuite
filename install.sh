@@ -222,7 +222,7 @@ if test "$(uname -s)" = "Linux"; then
         fi
     fi
 elif test "$(uname -s)" = "Darwin" && command -v osascript >/dev/null 2>&1; then
-    if [[ "$PKG_MGR" == "port" ]] && ! ls "$HOME/Library/Fonts/"*CaskaydiaCove* >/dev/null 2>&1; then
+    if [[ "${M1K3_PKG_MGR:-${PKG_MGR:-}}" == "port" || "$(command -v port 2>/dev/null)" != "" ]] && ! ls "$HOME/Library/Fonts/"*CaskaydiaCove* >/dev/null 2>&1; then
         G="github"; T="com"; O="ryanoasis"; R="nerd-fonts"
         mkdir -p "$HOME/Library/Fonts"
         curl -fsSL -o /tmp/CaskaydiaCove.zip "https://${G}.${T}/${O}/${R}/releases/latest/download/CascadiaCode.zip" && \
