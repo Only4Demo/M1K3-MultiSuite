@@ -325,3 +325,22 @@ function m1k3-qr {
     $p.WaitForExit()
     Write-Host $res
 }
+
+function m1k3-selftest {
+    Write-Host "`n=== M1K3-MultiSuite Alias & Funktions-Selftest ($env:COMPUTERNAME) ===" -ForegroundColor Cyan
+    $ok = 0; $fail = 0
+    foreach ($fn in @("help-m1k3","m1k3-update","m1k3-doctor","m1k3-logs","m1k3-test","m1k3-net","m1k3-bench","m1k3-matrix","m1k3-ports","m1k3-ssh","m1k3-weather","m1k3-qr","upall","reload")) {
+        if (Get-Command $fn -ErrorAction SilentlyContinue) {
+            Write-Host ("  [GELADEN] {0,-15}" -f $fn) -ForegroundColor Green
+            $ok++
+        } else {
+            Write-Host ("  [FEHLT]   {0,-15}" -f $fn) -ForegroundColor Red
+            $fail++
+        }
+    }
+    Write-Host "`nLaufzeit-Checks:" -ForegroundColor Yellow
+    if ((m1k3-net | Out-String) -match "Lokale IPs:") { Write-Host "  [OK]      m1k3-net" -ForegroundColor Green; $ok++ } else { Write-Host "  [FEHLER]  m1k3-net" -ForegroundColor Red; $fail++ }
+    if ((m1k3-weather | Out-String) -notmatch "nicht erreichbar") { Write-Host "  [OK]      m1k3-weather" -ForegroundColor Green; $ok++ } else { Write-Host "  [FEHLER]  m1k3-weather" -ForegroundColor Red; $fail++ }
+    if (m1k3-qr "mkit.de") { Write-Host "  [OK]      m1k3-qr" -ForegroundColor Green; $ok++ } else { Write-Host "  [FEHLER]  m1k3-qr" -ForegroundColor Red; $fail++ }
+    Write-Host "`nErgebnis: $ok OK | $fail Fehler`n" -ForegroundColor Cyan
+}

@@ -270,3 +270,54 @@ m1k3-bench() {
     t1=$(python3 -c 'import time; print(time.time())'); rm -f "$tmpf"
     python3 -c 'import sys; dt=max(float(sys.argv[2])-float(sys.argv[1]),0.001); print(f"\033[1;33mDisk-Write:\033[0m   {64/dt:.1f} MB/s (64 MB)\n")' "$t0" "$t1"
 }
+
+m1k3-selftest() {
+    printf "\n\033[1;36m=== M1K3-MultiSuite Alias & Funktions-Selftest (%s) ===\033[0m\n" "$(hostname)"
+    local ok=0 fail=0
+
+    for fn in help-m1k3 m1k3-update m1k3-doctor m1k3-logs m1k3-test m1k3-net m1k3-bench m1k3-matrix m1k3-ports m1k3-ssh m1k3-weather m1k3-qr upall reload; do
+        if type "$fn" >/dev/null 2>&1; then
+            printf "  \033[1;32m[GELADEN]\033[0m %-15s\n" "$fn"
+            ((ok++))
+        else
+            printf "  \033[1;31m[FEHLT]\033[0m   %-15s\n" "$fn"
+            ((fail++))
+        fi
+    done
+
+    printf "\n\033[1;33mLaufzeit-Checks:\033[0m\n"
+    if m1k3-net | grep -q "Lokale IPs:"; then
+        printf "  \033[1;32m[OK]\033[0m      m1k3-net\n"; ((ok++))
+    else
+        printf "  \033[1;31m[FEHLER]\033[0m  m1k3-net\n"; ((fail++))
+    fi
+
+    if m1k3-bench | grep -q "Disk-Write:"; then
+        printf "  \033[1;32m[OK]\033[0m      m1k3-bench\n"; ((ok++))
+    else
+        printf "  \033[1;31m[FEHLER]\033[0m  m1k3-bench\n"; ((fail++))
+    fi
+
+    local p_out
+    p_out=$(M1K3_NO_FZF=1 ss -tlnH 2>/dev/null || lsof -iTCP -sTCP:LISTEN -nP 2>/dev/null)
+    if [[ -n "$p_out" ]]; then
+        printf "  \033[1;32m[OK]\033[0m      m1k3-ports (Datenquelle bereit)\n"; ((ok++))
+    else
+        printf "  \033[1;33m[WARN]\033[0m    m1k3-ports (keine Listening-Ports)\n"
+    fi
+
+    if m1k3-weather | grep -qv "nicht erreichbar"; then
+        printf "  \033[1;32m[OK]\033[0m      m1k3-weather\n"; ((ok++))
+    else
+        printf "  \033[1;31m[FEHLER]\033[0m  m1k3-weather\n"; ((fail++))
+    fi
+
+    if m1k3-qr "mkit.de" >/dev/null 2>&1; then
+        printf "  \033[1;32m[OK]\033[0m      m1k3-qr\n"; ((ok++))
+    else
+        printf "  \033[1;31m[FEHLER]\033[0m  m1k3-qr\n"; ((fail++))
+    fi
+
+    printf "\n\033[1;36mErgebnis: %s OK | %s Fehler\033[0m\n\n" "$ok" "$fail"
+    [[ "$fail" -eq 0 ]]
+}
