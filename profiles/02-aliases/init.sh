@@ -292,8 +292,10 @@ m1k3-selftest() {
         printf "  \033[1;31m[FEHLER]\033[0m  m1k3-net\n"; ((fail++))
     fi
 
-    if m1k3-bench | grep -q "Disk-Write:"; then
-        printf "  \033[1;32m[OK]\033[0m      m1k3-bench\n"; ((ok++))
+    local b_line
+    b_line=$(m1k3-bench | grep "Disk-Write:" | sed 's/\x1b\[[0-9;]*m//g' | xargs)
+    if [[ -n "$b_line" ]]; then
+        printf "  \033[1;32m[OK]\033[0m      m1k3-bench (%s)\n" "$b_line"; ((ok++))
     else
         printf "  \033[1;31m[FEHLER]\033[0m  m1k3-bench\n"; ((fail++))
     fi
