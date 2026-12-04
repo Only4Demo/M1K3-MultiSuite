@@ -27,6 +27,7 @@ m1k3_install_pkg() {
         m1k3_log "INFO" "$stage" "pkg-manager" "CHECK" "$name" "$pm" "Bereits installiert" "true" "$ver" "" "true" "$ver" "$(command -v "$cmd")" 0 0 ""
         return 0
     fi
+    m1k3_log "INFO" "$stage" "pkg-manager" "INSTALL" "$name" "$pm" "Starte Installation von $pkg_id ueber $pm..."
     if test "$pm" = "brew"; then
         local app_bundle=""
         case "$name" in
