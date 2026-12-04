@@ -184,8 +184,10 @@ reload() {
 m1k3-doctor() {
     printf "\n\033[1;36m=== M1K3-MultiSuite System-Check (%s) ===\033[0m\n" "$(hostname)"
     for tool in git oh-my-posh btop fastfetch eza fzf zoxide bat rg fd yazi mc lazygit trippy mosh kitty; do
-        if command -v "$tool" >/dev/null 2>&1; then
-            printf "  \033[1;32m[OK]\033[0m    %-15s -> %s\n" "$tool" "$(command -v "$tool")"
+        bin="$tool"
+        [ "$tool" = "trippy" ] && ! command -v trippy >/dev/null 2>&1 && command -v trip >/dev/null 2>&1 && bin="trip"
+        if command -v "$bin" >/dev/null 2>&1; then
+            printf "  \033[1;32m[OK]\033[0m    %-15s -> %s\n" "$tool" "$(command -v "$bin")"
         else
             printf "  \033[1;33m[FEHLT]\033[0m %-15s\n" "$tool"
         fi
