@@ -12,6 +12,7 @@ ROLLBACK_PLAN=""
 while test $# -gt 0; do
     case "$1" in
         --stage)    STAGE="$2"; shift 2 ;;
+        --app)      APP_FILTER="$2"; shift 2 ;;
         --rollback-plan)
             if test -n "${2:-}" && test "${2#-}" = "${2:-}"; then ROLLBACK_PLAN="$2"; shift 2; else ROLLBACK_PLAN="all"; shift 1; fi
             ;;
@@ -86,18 +87,19 @@ fi
 
 STAGES_TO_RUN=("Must2Have")
 STAGE_LOWER="$(echo "$STAGE" | tr '[:upper:]' '[:lower:]')"
-if test "$STAGE_LOWER" = "nice4have" -o "$STAGE_LOWER" = "nice2have"; then
-    STAGES_TO_RUN+=("Nice4Have")
-elif test "$STAGE_LOWER" = "addonapps" -o "$STAGE_LOWER" = "all"; then
+if test -n "$APP_FILTER" -o "$STAGE_LOWER" = "addonapps" -o "$STAGE_LOWER" = "all"; then
     STAGES_TO_RUN+=("Nice4Have" "AddonApps")
+elif test "$STAGE_LOWER" = "nice4have" -o "$STAGE_LOWER" = "nice2have"; then
+    STAGES_TO_RUN+=("Nice4Have")
 fi
 
 for st in "${STAGES_TO_RUN[@]}"; do
     while IFS=$'\t' read -r name cmd pkg_id; do
         m1k3_install_pkg "$st" "$name" "$cmd" "$pkg_id" "$PM" || true
-    done < <(python3 - "${M1K3_MS_ROOT}/config/manifest.json" "$st" "$PM" << 'PY'
+    done < <(python3 - "${M1K3_MS_ROOT}/config/manifest.json" "$st" "$PM" "$APP_FILTER" << 'PY'
 import json, sys
-_, manifest_path, stage_name, pm_name = sys.argv
+_, manifest_path, stage_name, pm_name, app_filter = sys.argv
+app_filter = app_filter.strip().lower()
 with open(manifest_path, encoding="utf-8") as f:
     data = json.load(f)
 cur_os = "macos" if sys.platform == "darwin" else "linux"
@@ -106,6 +108,8 @@ for item in data.get(stage_name, []):
     if plats and cur_os not in [p.lower() for p in plats]:
         continue
     name = item.get("name") or "null"
+    if app_filter and name.lower() != app_filter:
+        continue
     cmd = item.get("cmd") or "null"
     pkg = item.get(pm_name) or "null"
     print(f"{name}\t{cmd}\t{pkg}")
